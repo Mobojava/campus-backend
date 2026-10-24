@@ -17,7 +17,7 @@ class Hall extends Model
 
     public function sports(): BelongsToMany
     {
-        return $this->belongsToMany(Sport::class);
+        return $this->belongsToMany(Sport::class)->using(HallSport::class);
     }
 
     public function slots(): HasMany

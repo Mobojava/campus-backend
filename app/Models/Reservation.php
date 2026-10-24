@@ -11,7 +11,7 @@ class Reservation extends Model
 
     protected function casts(): array
     {
-        return ['reserve_date' => 'date', 'team_size' => 'integer', 'is_active' => 'boolean', 'cancelled_at' => 'datetime'];
+        return ['reserve_date' => 'date', 'team_size' => 'integer', 'cancelled_at' => 'datetime'];
     }
 
     public function slot(): BelongsTo

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Dormitories;
 
+use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Dormitories\Pages\ManageDormitories;
 use App\Models\Dormitory;
 use BackedEnum;
@@ -12,16 +13,19 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
-class DormitoryResource extends Resource
+class DormitoryResource extends BaseResource
 {
     protected static ?string $model = Dormitory::class;
+
+    protected static string $modelLabelCode = '062E06480627062806AF06270647';
+
+    protected static string $pluralModelLabelCode = '062E06480627062806AF06270647';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 

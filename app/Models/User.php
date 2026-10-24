@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,7 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -22,11 +23,16 @@ class User extends Authenticatable implements FilamentUser
         'gender', 'role', 'status', 'approved_at', 'approved_by',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['national_id', 'password', 'remember_token'];
 
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->role === 'admin' && $this->status === 'active';
+    }
+
+    public function getFilamentName(): string
+    {
+        return trim($this->first_name.' '.$this->last_name) ?: $this->student_number;
     }
 
     protected function casts(): array

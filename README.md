@@ -1,58 +1,84 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+﻿# سامانه خدمات دانشجویی
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+سامانه مبتنی بر Laravel 13 برای مدیریت درخواست‌های دانشجویی، رزرو سالن و درخواست مهمان خوابگاه. پنل مدیریت با Filament 5 و API با Sanctum ارائه می‌شود.
 
-## About Laravel
+## نیازمندی‌ها و راه‌اندازی
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP 8.4 به‌همراه افزونه‌های PDO MySQL، GD و mbstring
+- MySQL 8 یا جدیدتر
+- Composer و Node.js برای build دارایی‌های پنل
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+در `.env` مقادیر اتصال MySQL را تنظیم کنید. دیتابیس `campus_services` باید از قبل ساخته شده باشد. سپس اجرا کنید:
 
-## Contributing
+```bash
+php artisan migrate --seed
+php artisan storage:link
+npm install
+npm run build
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+پنل ادمین در `/admin` قرار دارد. حساب اولیه seed شده:
 
-## Code of Conduct
+- شماره دانشجویی: `admin`
+- کد ملی: `0000000000`
+- رمز عبور موقت: `ChangeMe@123`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+پس از ورود، رمز موقت را از بخش کاربران تغییر دهید.
 
-## Security Vulnerabilities
+## API
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+تمام مسیرها زیر `/api` هستند. مسیرهای عمومی ثبت‌نام و ورود، کپچا، نسخه برنامه و ثبت درخواست مهمان‌اند. بقیه مسیرها به توکن Sanctum و حساب فعال نیاز دارند؛ هدر درخواست‌ها:
 
-## License
+```http
+Authorization: Bearer <token>
+Accept: application/json
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| متد | مسیر | دسترسی | کارکرد |
+|---|---|---|---|
+| GET | `/api/captcha` | عمومی | دریافت شناسه و تصویر کپچا |
+| POST | `/api/register` | عمومی | ثبت‌نام؛ حساب جدید در انتظار تأیید است |
+| POST | `/api/login` | عمومی | ورود و دریافت توکن |
+| POST | `/api/guest-requests` | عمومی | ثبت درخواست مهمان با کپچا |
+| GET | `/api/app/version` | عمومی | نسخه برنامه و حداقل نسخه پشتیبانی‌شده |
+| POST | `/api/logout` | توکن | باطل کردن توکن جاری |
+| GET | `/api/me` | توکن | اطلاعات حساب جاری |
+| GET | `/api/categories` | توکن | دسته‌بندی‌های فعال و درخت فرزندها |
+| GET/POST | `/api/tickets` | توکن | فهرست شخصی و ایجاد تیکت |
+| GET | `/api/tickets/{ticket}` | توکن | جزئیات تیکت متعلق به کاربر |
+| POST | `/api/tickets/{ticket}/replies` | توکن | پاسخ به تیکت باز |
+| POST | `/api/tickets/{ticket}/close` | توکن | بستن تیکت |
+| GET | `/api/halls` | توکن | سالن‌های فعال |
+| GET | `/api/halls/{hall}/slots` | توکن | سانس‌های سالن |
+| GET/POST | `/api/reservations` | توکن | فهرست شخصی و رزرو سانس |
+| POST | `/api/reservations/{reservation}/cancel` | توکن | لغو رزرو شخصی |
+| GET | `/api/guest-requests` | توکن | درخواست‌های مهمان ثبت‌شده با کد ملی میزبان |
+
+### نمونه ورود
+
+```bash
+curl -X POST http://localhost:8000/api/login \
+  -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -d '{"national_id":"0012345678","password":"secret","captcha_key":"KEY","captcha_answer":"ABCDE"}'
+```
+
+ورود این مسیر نیز به کپچای تازه نیاز دارد. پاسخ موفق شامل `token` و اطلاعات کاربر در `data` است. برای ثبت‌نام، `first_name`، `last_name`، `national_id`، `student_number` و `password` به‌همراه `captcha_key` و `captcha_answer` ارسال کنید. ورود با `national_id`، `password` و فیلدهای کپچا انجام می‌شود. برای ثبت تیکت، بدنه JSON شامل `category_id`، `type`، `title` و `body` است؛ فایل‌های اختیاری `attachments[]` را با درخواست `multipart/form-data` بفرستید. فهرست تیکت از فیلترهای `category_id`، `type`، `status`، `date_from` و `date_to` پشتیبانی می‌کند.
+
+برای رزرو، `slot_id`، `sport_id`، `reserve_date` (میلادی به صورت `YYYY-MM-DD`) و `team_size` ارسال می‌شوند. تاریخ باید با روز هفته سانس مطابقت داشته باشد. درخواست تکراری برای همان سانس و تاریخ با HTTP 409 پاسخ می‌گیرد.
+
+## داده‌ها و ثبت رویداد
+
+تاریخ‌های API به شکل جلالی و میلادی بازگردانده می‌شوند. فایل‌های بارگذاری‌شده در دیسک `public` قرار می‌گیرند. رخدادهای ورود، ثبت‌نام، تیکت، رزرو و درخواست مهمان در `activity_logs` ثبت می‌شوند؛ کد ملی و رمز عبور در لاگ قرار نمی‌گیرند.
+
+## آزمون‌ها
+
+```bash
+php artisan test
+```

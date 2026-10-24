@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\ActivityLogger;
+use App\Support\JalaliDate;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -12,7 +15,6 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -20,9 +22,13 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 
-class UserResource extends Resource
+class UserResource extends BaseResource
 {
     protected static ?string $model = User::class;
+
+    protected static string $modelLabelCode = '06A90627063106280631';
+
+    protected static string $pluralModelLabelCode = '06A9062706310628063106270646';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
@@ -52,7 +58,7 @@ class UserResource extends Resource
                 TextColumn::make('gender')->badge(),
                 TextColumn::make('role')->badge(),
                 TextColumn::make('status')->badge(),
-                TextColumn::make('approved_at')->dateTime()->sortable(),
+                TextColumn::make('approved_at')->formatStateUsing(fn ($state): ?string => JalaliDate::format($state, 'Y/m/d H:i'))->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(['pending' => 'Pending', 'active' => 'Active', 'rejected' => 'Rejected', 'disabled' => 'Disabled']),
@@ -62,6 +68,11 @@ class UserResource extends Resource
                 EditAction::make(),
                 Action::make('approve')->label('Approve')->visible(fn (User $record): bool => $record->status === 'pending')->action(fn (User $record) => self::setStatus($record, 'active')),
                 Action::make('reject')->label('Reject')->visible(fn (User $record): bool => $record->status === 'pending')->action(fn (User $record) => self::setStatus($record, 'rejected')),
+                Action::make('toggleStatus')->label(fn (User $record): string => $record->status === 'active' ? 'Disable' : 'Enable')->visible(fn (User $record): bool => in_array($record->status, ['active', 'disabled'], true))->action(fn (User $record) => self::setStatus($record, $record->status === 'active' ? 'disabled' : 'active')),
+                Action::make('resetPassword')->label('Reset password')->form([TextInput::make('password')->password()->required()->minLength(8)])->action(function (User $record, array $data): void {
+                    $record->update(['password' => $data['password']]);
+                    app(ActivityLogger::class)->log('user.password_reset', $record);
+                }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -84,13 +95,17 @@ class UserResource extends Resource
     {
         $user->forceFill([
             'status' => $status,
-            'approved_at' => $status === 'active' ? now() : null,
-            'approved_by' => auth()->id(),
+            'approved_at' => in_array($status, ['active', 'disabled'], true) ? ($user->approved_at ?? now()) : null,
+            'approved_by' => $status === 'active' ? auth()->id() : ($status === 'disabled' ? $user->approved_by : null),
         ])->save();
 
         ActivityLog::create([
             'user_id' => auth()->id(),
-            'action' => $status === 'active' ? 'user.approved' : 'user.rejected',
+            'action' => match ($status) {
+                'active' => 'user.approved',
+                'rejected' => 'user.rejected',
+                default => 'user.disabled',
+            },
             'subject_type' => User::class,
             'subject_id' => $user->id,
             'properties' => ['status' => $status],

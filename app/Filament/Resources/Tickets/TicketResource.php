@@ -2,26 +2,30 @@
 
 namespace App\Filament\Resources\Tickets;
 
+use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Tickets\Pages\ManageTickets;
 use App\Models\Ticket;
+use App\Services\ActivityLogger;
+use App\Support\JalaliDate;
 use BackedEnum;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
-class TicketResource extends Resource
+class TicketResource extends BaseResource
 {
     protected static ?string $model = Ticket::class;
+
+    protected static string $modelLabelCode = '062A06CC06A9062A';
+
+    protected static string $pluralModelLabelCode = '062A06CC06A9062A200C06470627';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
@@ -29,9 +33,6 @@ class TicketResource extends Resource
     {
         return $schema
             ->components([
-                Select::make('user_id')
-                    ->relationship('user', 'id')
-                    ->required(),
                 Select::make('category_id')
                     ->relationship('category', 'name')
                     ->required(),
@@ -48,13 +49,6 @@ class TicketResource extends Resource
                 Textarea::make('body')
                     ->required()
                     ->columnSpanFull(),
-                Select::make('status')
-                    ->options(['open' => 'Open', 'answered' => 'Answered', 'closed' => 'Closed'])
-                    ->default('open')
-                    ->required(),
-                DateTimePicker::make('closed_at'),
-                TextInput::make('closed_by')
-                    ->numeric(),
             ]);
     }
 
@@ -62,7 +56,7 @@ class TicketResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('user.id')
+                TextColumn::make('user.student_number')
                     ->searchable(),
                 TextColumn::make('category.name')
                     ->searchable(),
@@ -72,14 +66,8 @@ class TicketResource extends Resource
                     ->searchable(),
                 TextColumn::make('status')
                     ->badge(),
-                TextColumn::make('closed_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('closed_by')
-                    ->numeric()
-                    ->sortable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
@@ -88,17 +76,29 @@ class TicketResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('status')->options(['open' => 'Open', 'answered' => 'Answered', 'closed' => 'Closed']),
+                SelectFilter::make('category_id')->relationship('category', 'name'),
             ])
             ->recordActions([
+                Action::make('view')->label('View details')->modalContent(fn (Ticket $record) => view('filament.tickets.details', [
+                    'ticket' => $record->load(['user', 'category', 'replies.user', 'attachments']),
+                ]))->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel('Close'),
                 EditAction::make(),
-                DeleteAction::make(),
+                Action::make('reply')->label('Reply')->form([Textarea::make('body')->required()->maxLength(10000)])->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record, array $data): void {
+                    $reply = $record->replies()->create(['user_id' => auth()->id(), 'body' => $data['body']]);
+                    $record->update(['status' => 'answered']);
+                    app(ActivityLogger::class)->log('ticket.replied', $record, ['reply_id' => $reply->id]);
+                }),
+                Action::make('close')->label('Close')->color('danger')->requiresConfirmation()->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record): void {
+                    $record->update(['status' => 'closed', 'closed_at' => now(), 'closed_by' => auth()->id()]);
+                    app(ActivityLogger::class)->log('ticket.closed', $record);
+                }),
+                Action::make('reopen')->label('Reopen')->visible(fn (Ticket $record): bool => $record->status === 'closed')->action(function (Ticket $record): void {
+                    $record->update(['status' => 'open', 'closed_at' => null, 'closed_by' => null]);
+                    app(ActivityLogger::class)->log('ticket.reopened', $record);
+                }),
             ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->toolbarActions([]);
     }
 
     public static function getPages(): array

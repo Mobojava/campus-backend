@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Sports;
 
+use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Sports\Pages\ManageSports;
 use App\Models\Sport;
 use BackedEnum;
@@ -11,16 +12,19 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
-class SportResource extends Resource
+class SportResource extends BaseResource
 {
     protected static ?string $model = Sport::class;
+
+    protected static string $modelLabelCode = '0648063106320634';
+
+    protected static string $pluralModelLabelCode = '06480631063206340020200C06470627';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 

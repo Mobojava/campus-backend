@@ -17,7 +17,7 @@ class Sport extends Model
 
     public function halls(): BelongsToMany
     {
-        return $this->belongsToMany(Hall::class);
+        return $this->belongsToMany(Hall::class)->using(HallSport::class);
     }
 
     public function reservations(): HasMany

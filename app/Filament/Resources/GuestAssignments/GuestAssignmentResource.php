@@ -2,25 +2,26 @@
 
 namespace App\Filament\Resources\GuestAssignments;
 
+use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\GuestAssignments\Pages\ManageGuestAssignments;
 use App\Models\GuestAssignment;
 use BackedEnum;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
-class GuestAssignmentResource extends Resource
+class GuestAssignmentResource extends BaseResource
 {
     protected static ?string $model = GuestAssignment::class;
+
+    protected static string $modelLabelCode = '062A062E063506CC06350020064506CC0647064506270646';
+
+    protected static string $pluralModelLabelCode = '062A062E063506CC06350020064506CC0647064506270646';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
@@ -77,15 +78,8 @@ class GuestAssignmentResource extends Resource
             ->filters([
                 //
             ])
-            ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->recordActions([])
+            ->toolbarActions([]);
     }
 
     public static function getPages(): array
@@ -93,5 +87,20 @@ class GuestAssignmentResource extends Resource
         return [
             'index' => ManageGuestAssignments::route('/'),
         ];
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return false;
     }
 }
