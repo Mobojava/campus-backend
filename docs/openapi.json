@@ -1,0 +1,2682 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "\u0633\u0627\u0645\u0627\u0646\u0647 \u062e\u062f\u0645\u0627\u062a \u062f\u0627\u0646\u0634\u062c\u0648\u06cc\u06cc",
+        "version": "0.0.1",
+        "description": "## \u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0634\u0631\u0648\u0639 \u0633\u0631\u06cc\u0639\n\n\u0647\u0645\u0647\u0654 \u0646\u0634\u0627\u0646\u06cc\u200c\u0647\u0627 \u0632\u06cc\u0631 `/api` \u0647\u0633\u062a\u0646\u062f. \u0628\u0647\u200c\u062c\u0632 \u062f\u0631\u06cc\u0627\u0641\u062a \u06a9\u067e\u0686\u0627\u060c \u062b\u0628\u062a\u200c\u0646\u0627\u0645\u060c \u0648\u0631\u0648\u062f\u060c \u062b\u0628\u062a \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u06cc\u0647\u0645\u0627\u0646\u06cc \u0648 \u062f\u0631\u06cc\u0627\u0641\u062a \u0646\u0633\u062e\u0647\u0654 \u0628\u0631\u0646\u0627\u0645\u0647\u060c \u0628\u0642\u06cc\u0647\u0654 \u0645\u0633\u06cc\u0631\u0647\u0627 \u0628\u0647 \u062a\u0648\u06a9\u0646 \u06a9\u0627\u0631\u0628\u0631 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0627\u0632 \u062f\u0627\u0631\u0646\u062f.\n\n\u06f1. **\u062f\u0631\u06cc\u0627\u0641\u062a \u06a9\u067e\u0686\u0627**: \u067e\u0627\u0633\u062e \u0634\u0627\u0645\u0644 `key` \u0648 \u062a\u0635\u0648\u06cc\u0631 \u0631\u0645\u0632\u062f\u0627\u0631 `image` \u0627\u0633\u062a. \u0645\u0642\u062f\u0627\u0631 \u0646\u0648\u0634\u062a\u0647\u200c\u0634\u062f\u0647 \u062f\u0631 \u062a\u0635\u0648\u06cc\u0631 \u0631\u0627 \u0647\u0645\u0631\u0627\u0647 \u06a9\u0644\u06cc\u062f \u062f\u0631 \u062b\u0628\u062a\u200c\u0646\u0627\u0645 \u06cc\u0627 \u0648\u0631\u0648\u062f \u0628\u0641\u0631\u0633\u062a\u06cc\u062f.\n\n```bash\ncurl -X GET http://localhost:8000/api/captcha\n```\n\n\u06f2. **\u062b\u0628\u062a\u200c\u0646\u0627\u0645**: \u06a9\u062f \u0645\u0644\u06cc \u0645\u0639\u062a\u0628\u0631\u060c \u0634\u0645\u0627\u0631\u0647\u0654 \u062f\u0627\u0646\u0634\u062c\u0648\u06cc\u06cc \u06cc\u06a9\u062a\u0627\u060c \u0646\u0627\u0645\u060c \u0646\u0627\u0645 \u062e\u0627\u0646\u0648\u0627\u062f\u06af\u06cc\u060c \u06af\u0630\u0631\u0648\u0627\u0698\u0647\u0654 \u062f\u0633\u062a\u200c\u06a9\u0645 \u06f8 \u0646\u0648\u06cc\u0633\u0647\u200c\u0627\u06cc \u0648 \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u06a9\u067e\u0686\u0627 \u0631\u0627 \u0627\u0631\u0633\u0627\u0644 \u06a9\u0646\u06cc\u062f. \u062b\u0628\u062a\u200c\u0646\u0627\u0645 \u0641\u0642\u0637 \u06cc\u06a9 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0628\u0627 \u0648\u0636\u0639\u06cc\u062a `pending` \u0645\u06cc\u200c\u0633\u0627\u0632\u062f \u0648 \u0647\u0646\u0648\u0632 \u0627\u0645\u06a9\u0627\u0646 \u0648\u0631\u0648\u062f \u0628\u0647 API \u0645\u062d\u0627\u0641\u0638\u062a\u200c\u0634\u062f\u0647 \u0631\u0627 \u0646\u0645\u06cc\u200c\u062f\u0647\u062f.\n\n```bash\ncurl -X POST http://localhost:8000/api/register -H 'Content-Type: application/json' -d '{\"first_name\":\"\u0639\u0644\u06cc\",\"last_name\":\"\u0646\u0645\u0648\u0646\u0647\",\"national_id\":\"0084575943\",\"student_number\":\"14030001\",\"password\":\"secret123\",\"captcha_key\":\"\u06a9\u0644\u06cc\u062f \u06a9\u067e\u0686\u0627\",\"captcha_answer\":\"ABCDE\"}'\n```\n\n\u06f3. **\u062a\u0623\u06cc\u06cc\u062f \u0645\u062f\u06cc\u0631**: \u0645\u062f\u06cc\u0631 \u0628\u0627\u06cc\u062f \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u06a9\u0627\u0631\u0628\u0631 \u0631\u0627 \u062f\u0631 \u067e\u0646\u0644 \u0645\u062f\u06cc\u0631\u06cc\u062a \u062a\u0623\u06cc\u06cc\u062f \u06a9\u0646\u062f\u061b \u0648\u0636\u0639\u06cc\u062a \u06a9\u0627\u0631\u0628\u0631 \u0628\u0647 `active` \u062a\u063a\u06cc\u06cc\u0631 \u0645\u06cc\u200c\u06a9\u0646\u062f. \u062a\u0627 \u067e\u06cc\u0634 \u0627\u0632 \u0627\u06cc\u0646 \u062a\u0623\u06cc\u06cc\u062f\u060c \u0648\u0631\u0648\u062f \u0628\u0627 \u067e\u0627\u0633\u062e `403` \u0648 \u0648\u0636\u0639\u06cc\u062a `pending` \u0631\u062f \u0645\u06cc\u200c\u0634\u0648\u062f.\n\n\u06f4. **\u0648\u0631\u0648\u062f \u0648 \u062f\u0631\u06cc\u0627\u0641\u062a \u062a\u0648\u06a9\u0646**: \u067e\u0633 \u0627\u0632 \u062a\u0623\u06cc\u06cc\u062f\u060c \u0648\u0631\u0648\u062f \u0628\u0627 \u06a9\u062f \u0645\u0644\u06cc\u060c \u06af\u0630\u0631\u0648\u0627\u0698\u0647 \u0648 \u06a9\u067e\u0686\u0627\u06cc \u062a\u0627\u0632\u0647 \u062a\u0648\u06a9\u0646 Sanctum \u0628\u0631\u0645\u06cc\u200c\u06af\u0631\u062f\u0627\u0646\u062f.\n\n```bash\ncurl -X POST http://localhost:8000/api/login -H 'Content-Type: application/json' -d '{\"national_id\":\"0084575943\",\"password\":\"secret123\",\"captcha_key\":\"\u06a9\u0644\u06cc\u062f \u06a9\u067e\u0686\u0627\u06cc \u062a\u0627\u0632\u0647\",\"captcha_answer\":\"ABCDE\"}'\n```\n\n\u06f5. **\u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u062a\u0648\u06a9\u0646**: \u062a\u0648\u06a9\u0646 \u0628\u0631\u06af\u0634\u062a\u06cc \u0631\u0627 \u062f\u0631 \u0647\u062f\u0631 \u062f\u0631\u062e\u0648\u0627\u0633\u062a\u200c\u0647\u0627\u06cc \u0645\u062d\u0627\u0641\u0638\u062a\u200c\u0634\u062f\u0647 \u0642\u0631\u0627\u0631 \u062f\u0647\u06cc\u062f.\n\n```bash\ncurl http://localhost:8000/api/me -H 'Authorization: Bearer YOUR_TOKEN'\n```\n\n## \u0642\u0648\u0627\u0646\u06cc\u0646 \u06a9\u0644\u06cc\n\n- \u062e\u0637\u0627\u06cc \u0627\u0639\u062a\u0628\u0627\u0631\u0633\u0646\u062c\u06cc \u0628\u0627 \u06a9\u062f `422` \u0648 \u0633\u0627\u062e\u062a\u0627\u0631 \u0644\u0627\u0631\u0627\u0648\u0644 \u0634\u0627\u0645\u0644 `message` \u0648 `errors` \u0628\u0631\u06af\u0631\u062f\u0627\u0646\u062f\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.\n- \u0641\u0647\u0631\u0633\u062a \u0633\u0627\u0644\u0646\u200c\u0647\u0627\u060c \u062a\u06cc\u06a9\u062a\u200c\u0647\u0627\u060c \u0631\u0632\u0631\u0648\u0647\u0627 \u0648 \u062f\u0631\u062e\u0648\u0627\u0633\u062a\u200c\u0647\u0627\u06cc \u0645\u06cc\u0647\u0645\u0627\u0646\u06cc \u06f1\u06f5 \u0645\u0648\u0631\u062f \u062f\u0631 \u0647\u0631 \u0635\u0641\u062d\u0647 \u062f\u0627\u0631\u0646\u062f\u061b \u067e\u0627\u0631\u0627\u0645\u062a\u0631 `page` \u0634\u0645\u0627\u0631\u0647\u0654 \u0635\u0641\u062d\u0647 \u0627\u0633\u062a. \u062f\u0633\u062a\u0647\u200c\u0628\u0646\u062f\u06cc\u200c\u0647\u0627 \u0635\u0641\u062d\u0647\u200c\u0628\u0646\u062f\u06cc \u0646\u0645\u06cc\u200c\u0634\u0648\u0646\u062f.\n- \u0645\u062d\u062f\u0648\u062f\u06cc\u062a\u200c\u0647\u0627: \u06a9\u067e\u0686\u0627 \u06f1\u06f2 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062f\u0631 \u062f\u0642\u06cc\u0642\u0647 \u0628\u0631\u0627\u06cc \u0647\u0631 \u0646\u0634\u0627\u0646\u06cc \u0634\u0628\u06a9\u0647\u061b \u062b\u0628\u062a\u200c\u0646\u0627\u0645 \u06f5 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062f\u0631 \u0633\u0627\u0639\u062a \u0628\u0631\u0627\u06cc \u0647\u0631 \u0646\u0634\u0627\u0646\u06cc \u0634\u0628\u06a9\u0647\u061b \u0648\u0631\u0648\u062f \u06f3\u06f0 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062f\u0631 \u062f\u0642\u06cc\u0642\u0647 \u0628\u0631\u0627\u06cc \u0647\u0631 \u0646\u0634\u0627\u0646\u06cc \u0634\u0628\u06a9\u0647 \u0648 \u067e\u0633 \u0627\u0632 \u06f5 \u0648\u0631\u0648\u062f \u0646\u0627\u0645\u0648\u0641\u0642\u060c \u0647\u0645\u0627\u0646 \u06a9\u062f \u0645\u0644\u06cc/\u0646\u0634\u0627\u0646\u06cc \u0634\u0628\u06a9\u0647 \u0628\u0647\u200c\u0645\u062f\u062a \u06f5 \u062f\u0642\u06cc\u0642\u0647 \u0645\u0633\u062f\u0648\u062f \u0645\u06cc\u200c\u0634\u0648\u062f\u061b \u062b\u0628\u062a \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u06cc\u0647\u0645\u0627\u0646\u06cc \u062d\u062f\u0627\u06a9\u062b\u0631 \u06f1\u06f0 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062f\u0631 \u0633\u0627\u0639\u062a \u0628\u0631\u0627\u06cc \u0646\u0634\u0627\u0646\u06cc \u0634\u0628\u06a9\u0647 \u0648 \u06f3 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062f\u0631 \u0633\u0627\u0639\u062a \u0628\u0631\u0627\u06cc \u062a\u0631\u06a9\u06cc\u0628 \u0646\u0634\u0627\u0646\u06cc \u0634\u0628\u06a9\u0647 \u0648 \u06a9\u062f \u0645\u0644\u06cc \u0645\u0647\u0645\u0627\u0646 \u062f\u0627\u0631\u062f. \u0628\u0631\u0627\u06cc \u0633\u0627\u06cc\u0631 \u0645\u0633\u06cc\u0631\u0647\u0627 \u0645\u062d\u062f\u0648\u062f\u06a9\u0646\u0646\u062f\u0647\u0654 \u0627\u062e\u062a\u0635\u0627\u0635\u06cc \u062a\u0639\u0631\u06cc\u0641 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a.\n- \u067e\u06cc\u0648\u0633\u062a \u062a\u06cc\u06a9\u062a \u062d\u062f\u0627\u06a9\u062b\u0631 \u06f5 \u062a\u0635\u0648\u06cc\u0631 \u0628\u0627 \u0641\u0631\u0645\u062a\u200c\u0647\u0627\u06cc JPEG\u060c PNG \u06cc\u0627 WebP \u0648 \u062d\u062f\u0627\u06a9\u062b\u0631 \u06f5\u06f1\u06f2\u06f0 \u06a9\u06cc\u0644\u0648\u0628\u0627\u06cc\u062a \u0628\u0631\u0627\u06cc \u0647\u0631 \u062a\u0635\u0648\u06cc\u0631 \u0627\u0633\u062a.\n- \u0648\u0631\u0648\u062f\u06cc \u062a\u0627\u0631\u06cc\u062e\u200c\u0647\u0627 \u0645\u06cc\u0644\u0627\u062f\u06cc \u0648 \u0628\u0627 \u0642\u0627\u0644\u0628 `YYYY-MM-DD` \u0627\u0633\u062a. \u0628\u0631\u062e\u06cc \u067e\u0627\u0633\u062e\u200c\u0647\u0627 \u0639\u0644\u0627\u0648\u0647 \u0628\u0631 \u062a\u0627\u0631\u06cc\u062e \u0645\u06cc\u0644\u0627\u062f\u06cc\u060c \u0641\u06cc\u0644\u062f \u062a\u0627\u0631\u06cc\u062e \u0634\u0645\u0633\u06cc \u0647\u0645 \u062f\u0627\u0631\u0646\u062f.\n- \u067e\u0627\u0633\u062e \u062e\u0637\u0627\u0647\u0627 \u0645\u0639\u0645\u0648\u0644\u0627\u064b `message` \u062f\u0627\u0631\u062f\u061b \u062e\u0637\u0627\u0647\u0627\u06cc \u0627\u0639\u062a\u0628\u0627\u0631\u0633\u0646\u062c\u06cc `errors` \u0647\u0645 \u062f\u0627\u0631\u0646\u062f. \u06a9\u062f\u0647\u0627\u06cc \u0645\u062a\u062f\u0627\u0648\u0644: `401` \u062a\u0648\u06a9\u0646 \u0646\u0627\u0645\u0639\u062a\u0628\u0631/\u0646\u0627\u0645\u0648\u062c\u0648\u062f\u060c `403` \u06a9\u0627\u0631\u0628\u0631 \u063a\u06cc\u0631\u0641\u0639\u0627\u0644 \u06cc\u0627 \u062f\u0633\u062a\u0631\u0633\u06cc \u0631\u062f\u0634\u062f\u0647\u060c `404` \u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0627\u0645\u0648\u062c\u0648\u062f \u06cc\u0627 \u0645\u062a\u0639\u0644\u0642 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062f\u06cc\u06af\u0631\u060c `422` \u0648\u0631\u0648\u062f\u06cc \u0646\u0627\u0645\u0639\u062a\u0628\u0631\u060c \u0648 `429` \u0639\u0628\u0648\u0631 \u0627\u0632 \u0645\u062d\u062f\u0648\u062f\u06cc\u062a \u062f\u0631\u062e\u0648\u0627\u0633\u062a.\n\n\u0645\u0634\u062e\u0635\u0627\u062a \u06a9\u0627\u0645\u0644 \u0645\u0633\u06cc\u0631\u0647\u0627\u060c \u0648\u0631\u0648\u062f\u06cc\u200c\u0647\u0627 \u0648 \u067e\u0627\u0633\u062e\u200c\u0647\u0627\u06cc \u0627\u0633\u062a\u0646\u0628\u0627\u0637\u200c\u0634\u062f\u0647 \u0627\u0632 \u06a9\u062f \u062f\u0631 \u0628\u062e\u0634\u200c\u0647\u0627\u06cc \u0632\u06cc\u0631 \u0622\u0645\u062f\u0647 \u0627\u0633\u062a. \u0641\u0627\u06cc\u0644 \u0642\u0627\u0628\u0644 \u062f\u0631\u06cc\u0627\u0641\u062a: `/docs/api.json`."
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000/api"
+        }
+    ],
+    "tags": [
+        {
+            "name": "\u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0648 \u06a9\u067e\u0686\u0627"
+        },
+        {
+            "name": "\u062f\u0633\u062a\u0647\u200c\u0628\u0646\u062f\u06cc\u200c\u0647\u0627"
+        },
+        {
+            "name": "\u062a\u06cc\u06a9\u062a\u200c\u0647\u0627"
+        },
+        {
+            "name": "\u0633\u0627\u0644\u0646 \u0648 \u0631\u0632\u0631\u0648"
+        },
+        {
+            "name": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u06cc\u0647\u0645\u0627\u0646\u06cc"
+        },
+        {
+            "name": "\u0646\u0633\u062e\u0647\u0654 \u0628\u0631\u0646\u0627\u0645\u0647"
+        }
+    ],
+    "security": [
+        {
+            "http": []
+        }
+    ],
+    "paths": {
+        "/captcha": {
+            "get": {
+                "operationId": "captcha",
+                "summary": "\u062f\u0631\u06cc\u0627\u0641\u062a \u062a\u0635\u0648\u06cc\u0631 \u06a9\u067e\u0686\u0627 \u0648 \u06a9\u0644\u06cc\u062f \u0644\u0627\u0632\u0645 \u0628\u0631\u0627\u06cc \u062b\u0628\u062a\u200c\u0646\u0627\u0645 \u0648 \u0648\u0631\u0648\u062f",
+                "tags": [
+                    "\u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0648 \u06a9\u067e\u0686\u0627"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "image": {
+                                            "type": "string"
+                                        },
+                                        "expires_in": {
+                                            "type": "integer",
+                                            "const": 180
+                                        }
+                                    },
+                                    "required": [
+                                        "key",
+                                        "image",
+                                        "expires_in"
+                                    ]
+                                },
+                                "example": {
+                                    "key": "\u06a9\u0644\u06cc\u062f \u06a9\u067e\u0686\u0627",
+                                    "image": "data:image/png;base64,...",
+                                    "expires_in": 180
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "\u0645\u062d\u062f\u0648\u062f\u06cc\u062a \u062a\u0639\u062f\u0627\u062f \u062f\u0631\u062e\u0648\u0627\u0633\u062a\u200c\u0647\u0627 \u0631\u062f \u0634\u062f\u0647 \u0627\u0633\u062a."
+                    }
+                },
+                "security": []
+            }
+        },
+        "/register": {
+            "post": {
+                "operationId": "auth.register",
+                "summary": "\u062b\u0628\u062a \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0627\u06cc\u062c\u0627\u062f \u062d\u0633\u0627\u0628 \u06a9\u0627\u0631\u0628\u0631\u06cc \u0628\u0627 \u0648\u0636\u0639\u06cc\u062a \u0627\u0648\u0644\u06cc\u0647\u0654 \u062f\u0631 \u0627\u0646\u062a\u0638\u0627\u0631 \u062a\u0623\u06cc\u06cc\u062f",
+                "tags": [
+                    "\u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0648 \u06a9\u067e\u0686\u0627"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/RegisterRequest"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "gender": {
+                                                "type": "string",
+                                                "default": "male"
+                                            }
+                                        }
+                                    }
+                                ]
+                            },
+                            "example": {
+                                "first_name": "\u0639\u0644\u06cc",
+                                "last_name": "\u0646\u0645\u0648\u0646\u0647",
+                                "national_id": "0084575943",
+                                "student_number": "14030001",
+                                "password": "secret123",
+                                "captcha_key": "\u06a9\u0644\u06cc\u062f \u06a9\u067e\u0686\u0627",
+                                "captcha_answer": "ABCDE"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062b\u0628\u062a\u200c\u0646\u0627\u0645 \u0634\u0645\u0627 \u0627\u0631\u0633\u0627\u0644 \u0634\u062f \u0648 \u067e\u0633 \u0627\u0632 \u062a\u0623\u06cc\u06cc\u062f \u0641\u0639\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "message": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062b\u0628\u062a\u200c\u0646\u0627\u0645 \u0634\u0645\u0627 \u0627\u0631\u0633\u0627\u0644 \u0634\u062f \u0648 \u067e\u0633 \u0627\u0632 \u062a\u0623\u06cc\u06cc\u062f \u0641\u0639\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f.",
+                                    "data": {
+                                        "id": 1,
+                                        "status": "pending"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "\u0648\u0631\u0648\u062f\u06cc\u200c\u0647\u0627 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0647\u0633\u062a\u0646\u062f\u061b \u067e\u0627\u0633\u062e \u0634\u0627\u0645\u0644 message \u0648 errors \u0627\u0633\u062a."
+                    },
+                    "429": {
+                        "description": "\u0645\u062d\u062f\u0648\u062f\u06cc\u062a \u062a\u0639\u062f\u0627\u062f \u062f\u0631\u062e\u0648\u0627\u0633\u062a\u200c\u0647\u0627 \u0631\u062f \u0634\u062f\u0647 \u0627\u0633\u062a."
+                    }
+                },
+                "security": []
+            }
+        },
+        "/login": {
+            "post": {
+                "operationId": "auth.login",
+                "summary": "\u0648\u0631\u0648\u062f \u0628\u0627 \u06a9\u062f \u0645\u0644\u06cc \u0648 \u06af\u0630\u0631\u0648\u0627\u0698\u0647 \u0648 \u062f\u0631\u06cc\u0627\u0641\u062a \u062a\u0648\u06a9\u0646 \u062f\u0633\u062a\u0631\u0633\u06cc",
+                "tags": [
+                    "\u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0648 \u06a9\u067e\u0686\u0627"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            },
+                            "example": {
+                                "national_id": "0084575943",
+                                "password": "secret123",
+                                "captcha_key": "\u06a9\u0644\u06cc\u062f \u06a9\u067e\u0686\u0627",
+                                "captcha_answer": "ABCDE"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        },
+                                        "token": {
+                                            "type": "string"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "const": "Bearer"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "token",
+                                        "token_type"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "first_name": "\u0639\u0644\u06cc",
+                                        "last_name": "\u0646\u0645\u0648\u0646\u0647",
+                                        "role": "student",
+                                        "status": "active"
+                                    },
+                                    "token": "1|\u0646\u0645\u0648\u0646\u0647\u200c\u062a\u0648\u06a9\u0646",
+                                    "token_type": "Bearer"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "\u062d\u0633\u0627\u0628 \u06a9\u0627\u0631\u0628\u0631\u06cc \u0634\u0645\u0627 \u0647\u0646\u0648\u0632 \u062a\u0623\u06cc\u06cc\u062f \u0646\u0634\u062f\u0647 \u0627\u0633\u062a.",
+                                                "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062d\u0633\u0627\u0628 \u06a9\u0627\u0631\u0628\u0631\u06cc \u0634\u0645\u0627 \u0631\u062f \u0634\u062f\u0647 \u0627\u0633\u062a.",
+                                                "\u062d\u0633\u0627\u0628 \u06a9\u0627\u0631\u0628\u0631\u06cc \u0634\u0645\u0627 \u063a\u06cc\u0631\u0641\u0639\u0627\u0644 \u0627\u0633\u062a."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u06a9\u062f \u0645\u0644\u06cc \u06cc\u0627 \u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0646\u0627\u062f\u0631\u0633\u062a \u0627\u0633\u062a."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "\u0645\u062d\u062f\u0648\u062f\u06cc\u062a \u062a\u0639\u062f\u0627\u062f \u062f\u0631\u062e\u0648\u0627\u0633\u062a\u200c\u0647\u0627 \u0631\u062f \u0634\u062f\u0647 \u0627\u0633\u062a.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u0648\u0631\u0648\u062f \u0645\u0648\u0642\u062a\u0627\u064b \u0645\u0633\u062f\u0648\u062f \u0634\u062f\u0647 \u0627\u0633\u062a. \u0686\u0646\u062f \u062f\u0642\u06cc\u0642\u0647 \u0628\u0639\u062f \u062f\u0648\u0628\u0627\u0631\u0647 \u062a\u0644\u0627\u0634 \u06a9\u0646\u06cc\u062f."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "\u0648\u0631\u0648\u062f\u06cc\u200c\u0647\u0627 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0647\u0633\u062a\u0646\u062f\u061b \u067e\u0627\u0633\u062e \u0634\u0627\u0645\u0644 message \u0648 errors \u0627\u0633\u062a."
+                    }
+                },
+                "security": []
+            }
+        },
+        "/logout": {
+            "post": {
+                "operationId": "auth.logout",
+                "summary": "\u0628\u0627\u0637\u0644\u200c\u06a9\u0631\u062f\u0646 \u062a\u0648\u06a9\u0646 \u062c\u0627\u0631\u06cc",
+                "tags": [
+                    "\u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0648 \u06a9\u067e\u0686\u0627"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u062e\u0627\u0631\u062c \u0634\u062f\u06cc\u062f."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                },
+                                "example": {
+                                    "message": "\u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u062e\u0627\u0631\u062c \u0634\u062f\u06cc\u062f."
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/me": {
+            "get": {
+                "operationId": "auth.me",
+                "summary": "\u062f\u0631\u06cc\u0627\u0641\u062a \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u06a9\u0627\u0631\u0628\u0631 \u0648\u0627\u0631\u062f\u0634\u062f\u0647",
+                "tags": [
+                    "\u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0648 \u06a9\u067e\u0686\u0627"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "first_name": "\u0639\u0644\u06cc",
+                                        "last_name": "\u0646\u0645\u0648\u0646\u0647",
+                                        "status": "active"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/categories": {
+            "get": {
+                "operationId": "category.index",
+                "summary": "\u062f\u0631\u06cc\u0627\u0641\u062a \u062f\u0631\u062e\u062a \u062f\u0633\u062a\u0647\u200c\u0628\u0646\u062f\u06cc\u200c\u0647\u0627\u06cc \u0641\u0639\u0627\u0644",
+                "tags": [
+                    "\u062f\u0633\u062a\u0647\u200c\u0628\u0646\u062f\u06cc\u200c\u0647\u0627"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CategoryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CategoryResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "name": "\u0622\u0645\u0648\u0632\u0634\u06cc",
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/tickets": {
+            "get": {
+                "operationId": "ticket.index",
+                "summary": "\u0641\u0647\u0631\u0633\u062a \u062a\u06cc\u06a9\u062a\u200c\u0647\u0627\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0628\u0627 \u0641\u06cc\u0644\u062a\u0631 \u0648 \u0635\u0641\u062d\u0647\u200c\u0628\u0646\u062f\u06cc",
+                "tags": [
+                    "\u062a\u06cc\u06a9\u062a\u200c\u0647\u0627"
+                ],
+                "parameters": [
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "problem",
+                                "criticism",
+                                "suggestion",
+                                "comment"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "open",
+                                "answered",
+                                "closed"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "date_from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "date_to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `TicketResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "allOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/TicketResource"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "category"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                },
+                                "example": {
+                                    "data": [],
+                                    "links": {
+                                        "first": "...",
+                                        "last": "...",
+                                        "prev": null,
+                                        "next": null
+                                    },
+                                    "meta": {
+                                        "current_page": 1,
+                                        "per_page": 15
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "422": {
+                        "description": "\u0648\u0631\u0648\u062f\u06cc\u200c\u0647\u0627 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0647\u0633\u062a\u0646\u062f\u061b \u067e\u0627\u0633\u062e \u0634\u0627\u0645\u0644 message \u0648 errors \u0627\u0633\u062a."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "ticket.store",
+                "summary": "\u062b\u0628\u062a \u062a\u06cc\u06a9\u062a \u062a\u0627\u0632\u0647 \u0628\u0627 \u062d\u062f\u0627\u06a9\u062b\u0631 \u067e\u0646\u062c \u062a\u0635\u0648\u06cc\u0631 \u067e\u06cc\u0648\u0633\u062a",
+                "tags": [
+                    "\u062a\u06cc\u06a9\u062a\u200c\u0647\u0627"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TicketStoreRequest"
+                            },
+                            "example": {
+                                "category_id": 1,
+                                "type": "problem",
+                                "title": "\u0646\u0645\u0648\u0646\u0647 \u0639\u0646\u0648\u0627\u0646",
+                                "body": "\u0634\u0631\u062d \u062f\u0631\u062e\u0648\u0627\u0633\u062a"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TicketResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "category",
+                                                        "attachments"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "title": "\u0646\u0645\u0648\u0646\u0647 \u0639\u0646\u0648\u0627\u0646",
+                                        "type": "problem",
+                                        "status": "open"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "422": {
+                        "description": "\u0648\u0631\u0648\u062f\u06cc\u200c\u0647\u0627 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0647\u0633\u062a\u0646\u062f\u061b \u067e\u0627\u0633\u062e \u0634\u0627\u0645\u0644 message \u0648 errors \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/tickets/{ticket}": {
+            "get": {
+                "operationId": "ticket.show",
+                "summary": "\u0646\u0645\u0627\u06cc\u0634 \u062a\u06cc\u06a9\u062a \u0645\u062a\u0639\u0644\u0642 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc",
+                "tags": [
+                    "\u062a\u06cc\u06a9\u062a\u200c\u0647\u0627"
+                ],
+                "parameters": [
+                    {
+                        "name": "ticket",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ticket ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`TicketResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TicketResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "category",
+                                                        "replies",
+                                                        "attachments"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "title": "\u0646\u0645\u0648\u0646\u0647 \u0639\u0646\u0648\u0627\u0646",
+                                        "status": "open",
+                                        "replies": [],
+                                        "attachments": []
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    },
+                    "404": {
+                        "description": "\u0645\u0646\u0628\u0639 \u0645\u0648\u0631\u062f\u0646\u0638\u0631 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f \u06cc\u0627 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc \u062a\u0639\u0644\u0642 \u0646\u062f\u0627\u0631\u062f."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/tickets/{ticket}/replies": {
+            "post": {
+                "operationId": "ticket.reply",
+                "summary": "\u062b\u0628\u062a \u067e\u0627\u0633\u062e \u062f\u0631 \u062a\u06cc\u06a9\u062a \u0628\u0627\u0632",
+                "tags": [
+                    "\u062a\u06cc\u06a9\u062a\u200c\u0647\u0627"
+                ],
+                "parameters": [
+                    {
+                        "name": "ticket",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ticket ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TicketReplyStoreRequest"
+                            },
+                            "example": {
+                                "body": "\u067e\u0627\u0633\u062e \u0646\u0645\u0648\u0646\u0647"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TicketReplyResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "body": "\u067e\u0627\u0633\u062e \u0646\u0645\u0648\u0646\u0647"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u0628\u0631\u0627\u06cc \u062a\u06cc\u06a9\u062a \u0628\u0633\u062a\u0647\u200c\u0634\u062f\u0647 \u067e\u0627\u0633\u062e \u062c\u062f\u06cc\u062f \u062b\u0628\u062a \u0646\u0645\u06cc\u200c\u0634\u0648\u062f."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    },
+                    "404": {
+                        "description": "\u0645\u0646\u0628\u0639 \u0645\u0648\u0631\u062f\u0646\u0638\u0631 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f \u06cc\u0627 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc \u062a\u0639\u0644\u0642 \u0646\u062f\u0627\u0631\u062f."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "422": {
+                        "description": "\u0648\u0631\u0648\u062f\u06cc\u200c\u0647\u0627 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0647\u0633\u062a\u0646\u062f\u061b \u067e\u0627\u0633\u062e \u0634\u0627\u0645\u0644 message \u0648 errors \u0627\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/tickets/{ticket}/close": {
+            "post": {
+                "operationId": "ticket.close",
+                "summary": "\u0628\u0633\u062a\u0646 \u062a\u06cc\u06a9\u062a \u0645\u062a\u0639\u0644\u0642 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc",
+                "tags": [
+                    "\u062a\u06cc\u06a9\u062a\u200c\u0647\u0627"
+                ],
+                "parameters": [
+                    {
+                        "name": "ticket",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ticket ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TicketResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "category"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "status": "closed"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    },
+                    "404": {
+                        "description": "\u0645\u0646\u0628\u0639 \u0645\u0648\u0631\u062f\u0646\u0638\u0631 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f \u06cc\u0627 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc \u062a\u0639\u0644\u0642 \u0646\u062f\u0627\u0631\u062f."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/halls": {
+            "get": {
+                "operationId": "hall.index",
+                "summary": "\u0641\u0647\u0631\u0633\u062a \u0633\u0627\u0644\u0646\u200c\u0647\u0627\u06cc \u0641\u0639\u0627\u0644 \u0648 \u0631\u0634\u062a\u0647\u200c\u0647\u0627\u06cc \u0648\u0631\u0632\u0634\u06cc \u0648\u0627\u0628\u0633\u062a\u0647",
+                "tags": [
+                    "\u0633\u0627\u0644\u0646 \u0648 \u0631\u0632\u0631\u0648"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `HallResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "allOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/HallResource"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "sports"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                },
+                                "example": {
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "name": "\u0633\u0627\u0644\u0646 \u0646\u0645\u0648\u0646\u0647",
+                                            "type": "multi_purpose",
+                                            "sports": []
+                                        }
+                                    ],
+                                    "meta": {
+                                        "current_page": 1,
+                                        "per_page": 15
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/halls/{hall}/slots": {
+            "get": {
+                "operationId": "hall.slots",
+                "summary": "\u062f\u0631\u06cc\u0627\u0641\u062a \u0633\u0627\u0646\u0633\u200c\u0647\u0627\u06cc \u0622\u0632\u0627\u062f \u0633\u0627\u0644\u0646 \u062f\u0631 \u06cc\u06a9 \u062a\u0627\u0631\u06cc\u062e \u0645\u06cc\u0644\u0627\u062f\u06cc",
+                "tags": [
+                    "\u0633\u0627\u0644\u0646 \u0648 \u0631\u0632\u0631\u0648"
+                ],
+                "parameters": [
+                    {
+                        "name": "hall",
+                        "in": "path",
+                        "required": true,
+                        "description": "The hall ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "date": {
+                                            "type": "string"
+                                        },
+                                        "weekday": {
+                                            "type": "integer"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "start_time": {
+                                                        "type": "string"
+                                                    },
+                                                    "end_time": {
+                                                        "type": "string"
+                                                    },
+                                                    "is_available": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "start_time",
+                                                    "end_time",
+                                                    "is_available"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "date",
+                                        "weekday",
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "date": "2030-01-15",
+                                    "weekday": 3,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "start_time": "09:00",
+                                            "end_time": "10:00",
+                                            "is_available": true
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "\u0645\u0646\u0628\u0639 \u0645\u0648\u0631\u062f\u0646\u0638\u0631 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f \u06cc\u0627 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc \u062a\u0639\u0644\u0642 \u0646\u062f\u0627\u0631\u062f."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "422": {
+                        "description": "\u0648\u0631\u0648\u062f\u06cc\u200c\u0647\u0627 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0647\u0633\u062a\u0646\u062f\u061b \u067e\u0627\u0633\u062e \u0634\u0627\u0645\u0644 message \u0648 errors \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/reservations": {
+            "get": {
+                "operationId": "reservation.index",
+                "summary": "\u0641\u0647\u0631\u0633\u062a \u0631\u0632\u0631\u0648\u0647\u0627\u06cc \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc",
+                "tags": [
+                    "\u0633\u0627\u0644\u0646 \u0648 \u0631\u0632\u0631\u0648"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `ReservationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "allOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/ReservationResource"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "slot",
+                                                            "sport"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                },
+                                "example": {
+                                    "data": [],
+                                    "meta": {
+                                        "current_page": 1,
+                                        "per_page": 15
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "reservation.store",
+                "summary": "\u062b\u0628\u062a \u0631\u0632\u0631\u0648 \u062a\u0627\u0632\u0647 \u0628\u0631\u0627\u06cc \u06cc\u06a9 \u0633\u0627\u0646\u0633 \u0641\u0639\u0627\u0644 \u062f\u0631 \u062a\u0627\u0631\u06cc\u062e \u0645\u06cc\u0644\u0627\u062f\u06cc \u0627\u0646\u062a\u062e\u0627\u0628\u200c\u0634\u062f\u0647",
+                "tags": [
+                    "\u0633\u0627\u0644\u0646 \u0648 \u0631\u0632\u0631\u0648"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReservationStoreRequest"
+                            },
+                            "example": {
+                                "hall_slot_id": 1,
+                                "reserve_date": "2030-01-15",
+                                "team_size": 2,
+                                "note": "\u0646\u0645\u0648\u0646\u0647"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ReservationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "slot",
+                                                        "sport"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u0627\u06cc\u0646 \u0633\u0627\u0646\u0633 \u0642\u0628\u0644\u0627\u064b \u0631\u0632\u0631\u0648 \u0634\u062f\u0647 \u0627\u0633\u062a."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/reservations/{reservation}/cancel": {
+            "post": {
+                "operationId": "reservation.cancel",
+                "summary": "\u0644\u063a\u0648 \u0631\u0632\u0631\u0648 \u0641\u0639\u0627\u0644 \u0645\u062a\u0639\u0644\u0642 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc",
+                "tags": [
+                    "\u0633\u0627\u0644\u0646 \u0648 \u0631\u0632\u0631\u0648"
+                ],
+                "parameters": [
+                    {
+                        "name": "reservation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The reservation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ReservationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "slot",
+                                                        "sport"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "is_active": null
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "\u0627\u06cc\u0646 \u0631\u0632\u0631\u0648 \u0642\u0628\u0644\u0627\u064b \u0644\u063a\u0648 \u0634\u062f\u0647 \u0627\u0633\u062a."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "\u0645\u0646\u0628\u0639 \u0645\u0648\u0631\u062f\u0646\u0638\u0631 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f \u06cc\u0627 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc \u062a\u0639\u0644\u0642 \u0646\u062f\u0627\u0631\u062f."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/guest-requests": {
+            "post": {
+                "operationId": "guestRequest.store",
+                "summary": "\u062b\u0628\u062a \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u06cc\u0647\u0645\u0627\u0646\u06cc \u0628\u062f\u0648\u0646 \u0646\u06cc\u0627\u0632 \u0628\u0647 \u0648\u0631\u0648\u062f",
+                "tags": [
+                    "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u06cc\u0647\u0645\u0627\u0646\u06cc"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuestRequestStoreRequest"
+                            },
+                            "example": {
+                                "host_student_number": "14030001",
+                                "guest_first_name": "\u0631\u0636\u0627",
+                                "guest_last_name": "\u0646\u0645\u0648\u0646\u0647",
+                                "guest_national_id": "0084575943",
+                                "guest_phone": "09120000000",
+                                "nights": 1,
+                                "arrival_date": "2030-01-15",
+                                "captcha_key": "\u06a9\u0644\u06cc\u062f \u06a9\u067e\u0686\u0627",
+                                "captcha_answer": "ABCDE"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/GuestRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "status": "pending",
+                                        "nights": 1
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "\u0648\u0631\u0648\u062f\u06cc\u200c\u0647\u0627 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0647\u0633\u062a\u0646\u062f\u061b \u067e\u0627\u0633\u062e \u0634\u0627\u0645\u0644 message \u0648 errors \u0627\u0633\u062a."
+                    },
+                    "429": {
+                        "description": "\u0645\u062d\u062f\u0648\u062f\u06cc\u062a \u062a\u0639\u062f\u0627\u062f \u062f\u0631\u062e\u0648\u0627\u0633\u062a\u200c\u0647\u0627 \u0631\u062f \u0634\u062f\u0647 \u0627\u0633\u062a."
+                    }
+                },
+                "security": []
+            },
+            "get": {
+                "operationId": "guestRequest.index",
+                "summary": "\u0641\u0647\u0631\u0633\u062a \u062f\u0631\u062e\u0648\u0627\u0633\u062a\u200c\u0647\u0627\u06cc \u0645\u06cc\u0647\u0645\u0627\u0646\u06cc \u062b\u0628\u062a\u200c\u0634\u062f\u0647 \u0628\u0647 \u0646\u0627\u0645 \u0645\u06cc\u0632\u0628\u0627\u0646 \u062c\u0627\u0631\u06cc",
+                "tags": [
+                    "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u06cc\u0647\u0645\u0627\u0646\u06cc"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `GuestRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "allOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/GuestRequestResource"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "assignment"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                },
+                                "example": {
+                                    "data": [],
+                                    "meta": {
+                                        "current_page": 1,
+                                        "per_page": 15
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/app/version": {
+            "get": {
+                "operationId": "appVersion",
+                "summary": "\u062f\u0631\u06cc\u0627\u0641\u062a \u06a9\u0645\u062a\u0631\u06cc\u0646 \u0646\u0633\u062e\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc\u200c\u0634\u062f\u0647 \u0648 \u0646\u0634\u0627\u0646\u06cc \u062f\u0631\u06cc\u0627\u0641\u062a \u0628\u0631\u0646\u0627\u0645\u0647",
+                "tags": [
+                    "\u0646\u0633\u062e\u0647\u0654 \u0628\u0631\u0646\u0627\u0645\u0647"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "app_min_version": {},
+                                                "app_download_url": {}
+                                            },
+                                            "required": [
+                                                "app_min_version",
+                                                "app_download_url"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "app_min_version": "1.0.0",
+                                        "app_download_url": "https://example.test/app"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "http": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        },
+        "schemas": {
+            "CategoryResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "parent_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "icon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sort_order": {
+                        "type": "integer"
+                    },
+                    "children": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "parent_id",
+                    "name",
+                    "icon",
+                    "sort_order",
+                    "children"
+                ],
+                "title": "CategoryResource"
+            },
+            "GuestRequestResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "guest_first_name": {
+                        "type": "string"
+                    },
+                    "guest_last_name": {
+                        "type": "string"
+                    },
+                    "guest_national_id": {
+                        "type": "string"
+                    },
+                    "guest_phone": {
+                        "type": "string"
+                    },
+                    "nights": {
+                        "type": "integer"
+                    },
+                    "arrival_date": {
+                        "type": "string"
+                    },
+                    "arrival_date_jalali": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "admin_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "assignment": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "dormitory": {
+                                "type": "string"
+                            },
+                            "room_number": {
+                                "type": "string"
+                            },
+                            "bed_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "supervisor_approved_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "dormitory",
+                            "room_number",
+                            "bed_number",
+                            "supervisor_approved_at"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "guest_first_name",
+                    "guest_last_name",
+                    "guest_national_id",
+                    "guest_phone",
+                    "nights",
+                    "arrival_date",
+                    "arrival_date_jalali",
+                    "status",
+                    "admin_note",
+                    "created_at"
+                ],
+                "title": "GuestRequestResource"
+            },
+            "GuestRequestStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "host_student_number": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "guest_first_name": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "guest_last_name": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "guest_national_id": {
+                        "type": "string"
+                    },
+                    "guest_phone": {
+                        "type": "string",
+                        "maxLength": 15
+                    },
+                    "guest_university": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "nights": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 7
+                    },
+                    "arrival_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "captcha_key": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "captcha_answer": {
+                        "type": "string",
+                        "maxLength": 10
+                    }
+                },
+                "required": [
+                    "host_student_number",
+                    "guest_first_name",
+                    "guest_last_name",
+                    "guest_national_id",
+                    "guest_phone",
+                    "nights",
+                    "arrival_date",
+                    "captcha_key",
+                    "captcha_answer"
+                ],
+                "title": "GuestRequestStoreRequest"
+            },
+            "HallResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sports": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "description"
+                ],
+                "title": "HallResource"
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "national_id": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 10
+                    },
+                    "password": {
+                        "type": "string"
+                    },
+                    "captcha_key": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "captcha_answer": {
+                        "type": "string",
+                        "maxLength": 10
+                    }
+                },
+                "required": [
+                    "national_id",
+                    "password",
+                    "captcha_key",
+                    "captcha_answer"
+                ],
+                "title": "LoginRequest"
+            },
+            "RegisterRequest": {
+                "type": "object",
+                "properties": {
+                    "first_name": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "national_id": {
+                        "type": "string"
+                    },
+                    "student_number": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 15
+                    },
+                    "password": {
+                        "type": "string",
+                        "minLength": 8
+                    },
+                    "captcha_key": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "captcha_answer": {
+                        "type": "string",
+                        "maxLength": 10
+                    }
+                },
+                "required": [
+                    "first_name",
+                    "last_name",
+                    "national_id",
+                    "student_number",
+                    "password",
+                    "captcha_key",
+                    "captcha_answer"
+                ],
+                "title": "RegisterRequest"
+            },
+            "ReservationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "reserve_date": {
+                        "type": "string"
+                    },
+                    "reserve_date_jalali": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "cancelled_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "slot": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "weekday": {
+                                "type": "integer"
+                            },
+                            "start_time": {
+                                "type": "string"
+                            },
+                            "end_time": {
+                                "type": "string"
+                            },
+                            "hall": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "weekday",
+                            "start_time",
+                            "end_time",
+                            "hall"
+                        ]
+                    },
+                    "sport": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "team_size": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "reserve_date",
+                    "reserve_date_jalali",
+                    "is_active",
+                    "cancelled_at",
+                    "team_size",
+                    "note"
+                ],
+                "title": "ReservationResource"
+            },
+            "ReservationStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "hall_slot_id": {
+                        "type": "integer"
+                    },
+                    "reserve_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sport_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "team_size": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 100
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "hall_slot_id",
+                    "reserve_date"
+                ],
+                "title": "ReservationStoreRequest"
+            },
+            "TicketReplyResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "user": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "first_name": {
+                                "type": "string"
+                            },
+                            "last_name": {
+                                "type": "string"
+                            },
+                            "role": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "first_name",
+                            "last_name",
+                            "role"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "body",
+                    "user",
+                    "created_at"
+                ],
+                "title": "TicketReplyResource"
+            },
+            "TicketReplyStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "body": {
+                        "type": "string",
+                        "maxLength": 10000
+                    }
+                },
+                "required": [
+                    "body"
+                ],
+                "title": "TicketReplyStoreRequest"
+            },
+            "TicketResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "replies": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TicketReplyResource"
+                        }
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "url": {
+                                    "type": "string"
+                                },
+                                "original_name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "mime_type": {
+                                    "type": "string"
+                                },
+                                "size": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "url",
+                                "original_name",
+                                "mime_type",
+                                "size"
+                            ]
+                        }
+                    },
+                    "timeline": {
+                        "type": "object",
+                        "properties": {
+                            "created_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "updated_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "closed_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "created_at",
+                            "updated_at",
+                            "closed_at"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "body",
+                    "type",
+                    "status",
+                    "timeline"
+                ],
+                "title": "TicketResource"
+            },
+            "TicketStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "category_id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "problem",
+                            "criticism",
+                            "suggestion",
+                            "comment"
+                        ]
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "binary",
+                            "contentMediaType": "application/octet-stream",
+                            "description": "Maximum file size: 5120 kilobytes."
+                        },
+                        "maxItems": 5
+                    }
+                },
+                "required": [
+                    "category_id",
+                    "type",
+                    "title",
+                    "body"
+                ],
+                "title": "TicketStoreRequest"
+            },
+            "UserResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "national_id": {
+                        "type": "string"
+                    },
+                    "student_number": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "gender": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "first_name",
+                    "last_name",
+                    "national_id",
+                    "student_number",
+                    "phone",
+                    "gender",
+                    "role",
+                    "status",
+                    "created_at"
+                ],
+                "title": "UserResource"
+            }
+        },
+        "responses": {
+            "ValidationException": {
+                "description": "Validation error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthenticationException": {
+                "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthorizationException": {
+                "description": "Authorization error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

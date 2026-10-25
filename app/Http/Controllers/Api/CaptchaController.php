@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
+#[Group('احراز هویت و کپچا', weight: 1)]
 class CaptchaController extends Controller
 {
+    /** دریافت تصویر کپچا و کلید لازم برای ثبت‌نام و ورود. */
     public function __invoke(): JsonResponse
     {
         $answer = strtoupper(Str::random(5));

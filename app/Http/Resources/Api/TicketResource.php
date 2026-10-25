@@ -2,11 +2,13 @@
 
 namespace App\Http\Resources\Api;
 
+use App\Models\Ticket;
 use App\Support\JalaliDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
+/** @mixin Ticket */
 class TicketResource extends JsonResource
 {
     /**

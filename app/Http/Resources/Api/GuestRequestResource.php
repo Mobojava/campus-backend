@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\Api;
 
+use App\Models\GuestRequest;
 use App\Support\JalaliDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin GuestRequest */
 class GuestRequestResource extends JsonResource
 {
     /**

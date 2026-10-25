@@ -9,6 +9,7 @@ use App\Models\HallSlot;
 use App\Models\Reservation;
 use App\Models\Sport;
 use App\Services\ActivityLogger;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,8 +17,10 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+#[Group('سالن و رزرو', weight: 4)]
 class ReservationController extends Controller
 {
+    /** فهرست رزروهای کاربر جاری. */
     public function index(Request $request): AnonymousResourceCollection
     {
         return ReservationResource::collection(
@@ -25,6 +28,7 @@ class ReservationController extends Controller
         );
     }
 
+    /** ثبت رزرو تازه برای یک سانس فعال در تاریخ میلادی انتخاب‌شده. */
     public function store(ReservationStoreRequest $request, ActivityLogger $activityLogger): JsonResponse
     {
         $slot = HallSlot::with(['hall', 'hall.sports'])->findOrFail($request->integer('hall_slot_id'));
@@ -65,6 +69,7 @@ class ReservationController extends Controller
         return response()->json(['data' => new ReservationResource($reservation->load(['slot.hall', 'sport']))], 201);
     }
 
+    /** لغو رزرو فعال متعلق به کاربر جاری. */
     public function cancel(Request $request, Reservation $reservation, ActivityLogger $activityLogger): JsonResponse
     {
         abort_unless($reservation->user_id === $request->user()->id, 404);

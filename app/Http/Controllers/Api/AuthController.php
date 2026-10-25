@@ -9,13 +9,16 @@ use App\Http\Resources\Api\UserResource;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Support\PersianDigits;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
+#[Group('احراز هویت و کپچا', weight: 1)]
 class AuthController extends Controller
 {
+    /** ثبت درخواست ایجاد حساب کاربری با وضعیت اولیهٔ در انتظار تأیید. */
     public function register(RegisterRequest $request, ActivityLogger $activityLogger): JsonResponse
     {
         $user = User::create([
@@ -33,6 +36,7 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /** ورود با کد ملی و گذرواژه و دریافت توکن دسترسی. */
     public function login(LoginRequest $request, ActivityLogger $activityLogger): JsonResponse
     {
         $nationalId = PersianDigits::toEnglish($request->string('national_id')->toString());
@@ -73,11 +77,13 @@ class AuthController extends Controller
         ]);
     }
 
+    /** دریافت اطلاعات کاربر واردشده. */
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());
     }
 
+    /** باطل‌کردن توکن جاری. */
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()?->delete();

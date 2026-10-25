@@ -6,17 +6,21 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\HallSlotsRequest;
 use App\Http\Resources\Api\HallResource;
 use App\Models\Hall;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 
+#[Group('سالن و رزرو', weight: 4)]
 class HallController extends Controller
 {
+    /** فهرست سالن‌های فعال و رشته‌های ورزشی وابسته. */
     public function index(): AnonymousResourceCollection
     {
         return HallResource::collection(Hall::where('is_active', true)->with('sports')->orderBy('name')->paginate(15));
     }
 
+    /** دریافت سانس‌های آزاد سالن در یک تاریخ میلادی. */
     public function slots(HallSlotsRequest $request, Hall $hall): JsonResponse
     {
         abort_unless($hall->is_active, 404);

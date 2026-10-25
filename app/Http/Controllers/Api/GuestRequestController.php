@@ -8,12 +8,15 @@ use App\Http\Resources\Api\GuestRequestResource;
 use App\Models\GuestRequest;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+#[Group('درخواست میهمانی', weight: 5)]
 class GuestRequestController extends Controller
 {
+    /** فهرست درخواست‌های میهمانی ثبت‌شده به نام میزبان جاری. */
     public function index(Request $request): AnonymousResourceCollection
     {
         return GuestRequestResource::collection(
@@ -22,6 +25,7 @@ class GuestRequestController extends Controller
         );
     }
 
+    /** ثبت درخواست میهمانی بدون نیاز به ورود. */
     public function store(GuestRequestStoreRequest $request, ActivityLogger $activityLogger): JsonResponse
     {
         $hostUserId = User::where('student_number', $request->validated('host_student_number'))->value('id');
