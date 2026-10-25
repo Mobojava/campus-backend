@@ -28,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->spa()
             ->login(NationalIdLogin::class)
             ->brandName(mb_convert_encoding(hex2bin('0633062706450627064606470020062E062F06450627062A0020062F062706460634062C064806CC06CC'), 'UTF-8', 'UTF-16BE'))
             ->colors([
