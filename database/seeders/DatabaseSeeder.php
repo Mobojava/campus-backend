@@ -29,6 +29,21 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        if (app()->environment('local')) {
+            User::updateOrCreate(
+                ['national_id' => '1111111111'],
+                [
+                    'first_name' => 'تست',
+                    'last_name' => 'ادمین',
+                    'student_number' => 'test001',
+                    'password' => '123456789',
+                    'gender' => 'male',
+                    'role' => 'admin',
+                    'status' => 'active',
+                ],
+            );
+        }
+
         $categoryGroups = [
             $fa('0633 0644 0641 0020 0633 0631 0648 06CC 0633') => [$fa('0633 0644 0641 0020 06F1'), $fa('0633 0644 0641 0020 06F2')],
             $fa('0645 0631 0627 06A9 0632 0020 0622 0645 0648 0632 0634 06CC') => [$fa('0645 0631 06A9 0632 0020 0622 0645 0648 0632 0634 06CC 0020 06F1'), $fa('0645 0631 06A9 0632 0020 0622 0645 0648 0632 0634 06CC 0020 06F2')],
