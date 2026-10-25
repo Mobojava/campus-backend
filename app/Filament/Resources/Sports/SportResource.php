@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Sports;
 
 use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Sports\Pages\ManageSports;
+use App\Filament\Support\HelpActions;
 use App\Models\Sport;
+use App\Support\JalaliDate;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -33,8 +35,10 @@ class SportResource extends BaseResource
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label('ظ†ط§ظ… ط±ط´طھظ‡ظ” ظˆط±ط²ط´غŒ')
                     ->required(),
                 Toggle::make('is_active')
+                    ->label('ظپط¹ط§ظ„')
                     ->required(),
             ]);
     }
@@ -44,15 +48,19 @@ class SportResource extends BaseResource
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('ظ†ط§ظ… ط±ط´طھظ‡ظ” ظˆط±ط²ط´غŒ')
                     ->searchable(),
                 IconColumn::make('is_active')
+                    ->label('ظˆط¶ط¹غŒطھ')
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('ط²ظ…ط§ظ† ط«ط¨طھ')
+                    ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('ط²ظ…ط§ظ† ظˆغŒط±ط§غŒط´')
+                    ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -60,7 +68,7 @@ class SportResource extends BaseResource
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->extraModalFooterActions([HelpActions::make('راهنمای ورزش‌ها', 'filament.help.sports', 'editHelp')]),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

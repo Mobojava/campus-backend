@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Categories;
 
 use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Categories\Pages\ManageCategories;
+use App\Filament\Support\HelpActions;
 use App\Models\Category;
+use App\Support\JalaliDate;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -34,15 +36,18 @@ class CategoryResource extends BaseResource
         return $schema
             ->components([
                 Select::make('parent_id')
+                    ->label('ط¯ط³طھظ‡ظ” ظ…ط§ط¯ط±')
                     ->relationship('parent', 'name'),
                 TextInput::make('name')
+                    ->label('ظ†ط§ظ… ط¯ط³طھظ‡')
                     ->required(),
-                TextInput::make('icon'),
                 TextInput::make('sort_order')
+                    ->label('طھط±طھغŒط¨ ظ†ظ…ط§غŒط´')
                     ->required()
                     ->numeric()
                     ->default(0),
                 Toggle::make('is_active')
+                    ->label('ظپط¹ط§ظ„')
                     ->required(),
             ]);
     }
@@ -52,22 +57,26 @@ class CategoryResource extends BaseResource
         return $table
             ->columns([
                 TextColumn::make('parent.name')
+                    ->label('ط¯ط³طھظ‡ظ” ظ…ط§ط¯ط±')
                     ->searchable(),
                 TextColumn::make('name')
-                    ->searchable(),
-                TextColumn::make('icon')
+                    ->label('ظ†ط§ظ… ط¯ط³طھظ‡')
                     ->searchable(),
                 TextColumn::make('sort_order')
+                    ->label('طھط±طھغŒط¨ ظ†ظ…ط§غŒط´')
                     ->numeric()
                     ->sortable(),
                 IconColumn::make('is_active')
+                    ->label('ظˆط¶ط¹غŒطھ')
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('ط²ظ…ط§ظ† ط«ط¨طھ')
+                    ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('ط²ظ…ط§ظ† ظˆغŒط±ط§غŒط´')
+                    ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -75,7 +84,7 @@ class CategoryResource extends BaseResource
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->extraModalFooterActions([HelpActions::make('راهنمای دسته‌بندی‌ها', 'filament.help.categories', 'editHelp')]),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

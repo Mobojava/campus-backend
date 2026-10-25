@@ -3,17 +3,20 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Support\HelpActionPage;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
 
-class ManageUsers extends ManageRecords
+class ManageUsers extends HelpActionPage
 {
     protected static string $resource = UserResource::class;
 
-    protected function getHeaderActions(): array
+    protected function pageActions(): array
     {
-        return [
-            CreateAction::make(),
-        ];
+        return [CreateAction::make()];
+    }
+
+    protected function helpContent(): array
+    {
+        return ['title' => 'راهنمای کاربران', 'view' => 'filament.help.users'];
     }
 }

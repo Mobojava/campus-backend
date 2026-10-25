@@ -3,9 +3,14 @@
 namespace App\Filament\Resources\ActivityLogs\Pages;
 
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
-use Filament\Resources\Pages\ManageRecords;
+use App\Filament\Support\HelpActionPage;
 
-class ManageActivityLogs extends ManageRecords
+class ManageActivityLogs extends HelpActionPage
 {
     protected static string $resource = ActivityLogResource::class;
+
+    protected function helpContent(): array
+    {
+        return ['title' => 'راهنمای لاگ فعالیت', 'view' => 'filament.help.activitylogs'];
+    }
 }

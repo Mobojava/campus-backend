@@ -3,17 +3,20 @@
 namespace App\Filament\Resources\Halls\Pages;
 
 use App\Filament\Resources\Halls\HallResource;
+use App\Filament\Support\HelpActionPage;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
 
-class ManageHalls extends ManageRecords
+class ManageHalls extends HelpActionPage
 {
     protected static string $resource = HallResource::class;
 
-    protected function getHeaderActions(): array
+    protected function pageActions(): array
     {
-        return [
-            CreateAction::make(),
-        ];
+        return [CreateAction::make()];
+    }
+
+    protected function helpContent(): array
+    {
+        return ['title' => 'راهنمای سالن‌ها', 'view' => 'filament.help.halls'];
     }
 }

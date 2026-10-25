@@ -3,17 +3,20 @@
 namespace App\Filament\Resources\Sports\Pages;
 
 use App\Filament\Resources\Sports\SportResource;
+use App\Filament\Support\HelpActionPage;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
 
-class ManageSports extends ManageRecords
+class ManageSports extends HelpActionPage
 {
     protected static string $resource = SportResource::class;
 
-    protected function getHeaderActions(): array
+    protected function pageActions(): array
     {
-        return [
-            CreateAction::make(),
-        ];
+        return [CreateAction::make()];
+    }
+
+    protected function helpContent(): array
+    {
+        return ['title' => 'راهنمای ورزش‌ها', 'view' => 'filament.help.sports'];
     }
 }

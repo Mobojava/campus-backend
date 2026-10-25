@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Dormitories;
 
 use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Dormitories\Pages\ManageDormitories;
+use App\Filament\Support\HelpActions;
 use App\Models\Dormitory;
+use App\Support\JalaliDate;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -34,12 +36,15 @@ class DormitoryResource extends BaseResource
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label('ظ†ط§ظ… ط®ظˆط§ط¨ع¯ط§ظ‡')
                     ->required(),
                 Select::make('gender')
-                    ->options(['male' => 'Male', 'female' => 'Female'])
+                    ->label('ط¬ظ†ط³غŒطھ')
+                    ->options(['male' => 'ظ¾ط³ط±ط§ظ†ظ‡', 'female' => 'ط¯ط®طھط±ط§ظ†ظ‡'])
                     ->default('male')
                     ->required(),
                 Toggle::make('is_active')
+                    ->label('ظپط¹ط§ظ„')
                     ->required(),
             ]);
     }
@@ -49,17 +54,23 @@ class DormitoryResource extends BaseResource
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('ظ†ط§ظ… ط®ظˆط§ط¨ع¯ط§ظ‡')
                     ->searchable(),
                 TextColumn::make('gender')
+                    ->label('ط¬ظ†ط³غŒطھ')
+                    ->formatStateUsing(fn (string $state): string => ['male' => 'ظ¾ط³ط±ط§ظ†ظ‡', 'female' => 'ط¯ط®طھط±ط§ظ†ظ‡'][$state] ?? $state)
                     ->badge(),
                 IconColumn::make('is_active')
+                    ->label('ظˆط¶ط¹غŒطھ')
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('ط²ظ…ط§ظ† ط«ط¨طھ')
+                    ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('ط²ظ…ط§ظ† ظˆغŒط±ط§غŒط´')
+                    ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -67,7 +78,7 @@ class DormitoryResource extends BaseResource
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->extraModalFooterActions([HelpActions::make('راهنمای خوابگاه‌ها', 'filament.help.dormitories', 'editHelp')]),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

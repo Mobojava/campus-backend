@@ -3,17 +3,20 @@
 namespace App\Filament\Resources\Dormitories\Pages;
 
 use App\Filament\Resources\Dormitories\DormitoryResource;
+use App\Filament\Support\HelpActionPage;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
 
-class ManageDormitories extends ManageRecords
+class ManageDormitories extends HelpActionPage
 {
     protected static string $resource = DormitoryResource::class;
 
-    protected function getHeaderActions(): array
+    protected function pageActions(): array
     {
-        return [
-            CreateAction::make(),
-        ];
+        return [CreateAction::make()];
+    }
+
+    protected function helpContent(): array
+    {
+        return ['title' => 'راهنمای خوابگاه‌ها', 'view' => 'filament.help.dormitories'];
     }
 }
