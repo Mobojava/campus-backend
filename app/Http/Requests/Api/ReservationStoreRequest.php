@@ -3,9 +3,8 @@
 namespace App\Http\Requests\Api;
 
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class ReservationStoreRequest extends FormRequest
+class ReservationStoreRequest extends ReservationIdentityRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -23,6 +22,7 @@ class ReservationStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             'hall_slot_id' => ['required', 'integer', 'exists:hall_slots,id'],
             'reserve_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'sport_id' => ['nullable', 'integer', 'exists:sports,id'],
