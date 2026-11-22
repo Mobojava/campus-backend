@@ -36,15 +36,20 @@ class AppServiceProvider extends ServiceProvider
             $requestExamples = [
                 '/register|post' => ['first_name' => 'علی', 'last_name' => 'نمونه', 'national_id' => '0084575943', 'student_number' => '14030001', 'password' => 'secret123', 'captcha_key' => 'کلید کپچا', 'captcha_answer' => 'ABCDE'],
                 '/login|post' => ['national_id' => '0084575943', 'password' => 'secret123', 'captcha_key' => 'کلید کپچا', 'captcha_answer' => 'ABCDE'],
-                '/tickets|post' => ['category_id' => 1, 'type' => 'problem', 'title' => 'نمونه عنوان', 'body' => 'شرح درخواست'],
-                '/tickets/{ticket}/replies|post' => ['body' => 'پاسخ نمونه'],
-                '/reservations|post' => ['hall_slot_id' => 1, 'reserve_date' => '2030-01-15', 'team_size' => 2, 'note' => 'نمونه'],
-                '/guest-requests|post' => ['host_student_number' => '14030001', 'guest_first_name' => 'رضا', 'guest_last_name' => 'نمونه', 'guest_national_id' => '0084575943', 'guest_phone' => '09120000000', 'nights' => 1, 'arrival_date' => '2030-01-15', 'captcha_key' => 'کلید کپچا', 'captcha_answer' => 'ABCDE'],
+                '/auth/samad|post' => ['samad_token' => '<رشتهٔ توکن ساماد>', 'national_id' => '0084575943', 'student_number' => '14030001', 'first_name' => 'علی', 'last_name' => 'نمونه'],
+                '/tickets|post' => ['national_id' => '0084575943', 'student_number' => '14030001', 'category_id' => 1, 'type' => 'problem', 'title' => 'نمونه عنوان', 'body' => 'شرح درخواست'],
+                '/tickets/{ticket}/replies|post' => ['national_id' => '0084575943', 'student_number' => '14030001', 'body' => 'پاسخ نمونه'],
+                '/tickets/{ticket}/close|post' => ['national_id' => '0084575943', 'student_number' => '14030001'],
+                '/reservations|post' => ['national_id' => '0084575943', 'student_number' => '14030001', 'hall_slot_id' => 1, 'reserve_date' => '2030-01-15', 'team_size' => 2, 'note' => 'نمونه'],
+                '/reservations/{reservation}/cancel|post' => ['national_id' => '0084575943', 'student_number' => '14030001'],
+                '/guest-requests/status|post' => ['national_id' => '0084575943'],
+                '/guest-requests|post' => ['host_student_number' => '14030001', 'guest_first_name' => 'رضا', 'guest_last_name' => 'نمونه', 'guest_national_id' => '0084575943', 'guest_phone' => '09120000000', 'nights' => 1, 'arrival_date' => '2030-01-15'],
             ];
             $successExamples = [
                 '/captcha|get' => ['key' => 'کلید کپچا', 'image' => 'data:image/png;base64,...', 'expires_in' => 180],
-                '/register|post' => ['message' => 'درخواست ثبت‌نام شما ارسال شد و پس از تأیید فعال می‌شود.', 'data' => ['id' => 1, 'status' => 'pending']],
+                '/register|post' => ['message' => "\u{062B}\u{0628}\u{062A}\u{200C}\u{0646}\u{0627}\u{0645} \u{0628}\u{0627} \u{0645}\u{0648}\u{0641}\u{0642}\u{06CC}\u{062A} \u{0627}\u{0646}\u{062C}\u{0627}\u{0645} \u{0634}\u{062F} \u{0648} \u{062D}\u{0633}\u{0627}\u{0628} \u{0641}\u{0639}\u{0627}\u{0644} \u{0627}\u{0633}\u{062A}.", 'data' => ['id' => 1, 'status' => 'active'], 'token' => '1|sample-token', 'token_type' => 'Bearer'],
                 '/login|post' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'role' => 'student', 'status' => 'active'], 'token' => '1|نمونه‌توکن', 'token_type' => 'Bearer'],
+                '/auth/samad|post' => ['message' => 'حساب دانشجویی ساخته شد و ورود با موفقیت انجام شد.', 'account_created' => true, 'data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'national_id' => '0084575943', 'student_number' => '14030001', 'role' => 'student', 'status' => 'active'], 'token' => '1|sample-token', 'token_type' => 'Bearer'],
                 '/logout|post' => ['message' => 'با موفقیت خارج شدید.'],
                 '/me|get' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'status' => 'active']],
                 '/categories|get' => ['data' => [['id' => 1, 'name' => 'آموزشی', 'children' => []]]],
@@ -55,12 +60,14 @@ class AppServiceProvider extends ServiceProvider
                 '/tickets/{ticket}/close|post' => ['data' => ['id' => 1, 'status' => 'closed']],
                 '/halls|get' => ['data' => [['id' => 1, 'name' => 'سالن نمونه', 'type' => 'multi_purpose', 'sports' => []]], 'meta' => ['current_page' => 1, 'per_page' => 15]],
                 '/halls/{hall}/slots|get' => ['date' => '2030-01-15', 'weekday' => 3, 'data' => [['id' => 1, 'start_time' => '09:00', 'end_time' => '10:00', 'is_available' => true]]],
-                '/reservations|get' => ['data' => [], 'meta' => ['current_page' => 1, 'per_page' => 15]],
-                '/reservations|post' => ['data' => ['id' => 1, 'reserve_date' => '2030-01-15', 'is_active' => true]],
+                '/halls/{hall}/availability|get' => ['generated_at' => '2026-11-22T09:00:00+03:30', 'server_time' => '2026-11-22T09:00:00+03:30', 'timezone' => 'Asia/Tehran', 'window' => ['from' => '2026-11-22', 'to' => '2026-11-28', 'days' => 7], 'limits' => ['max_active_per_user' => 2, 'active_count' => 1, 'remaining' => 1], 'hall' => ['id' => 1, 'name' => 'سالن نمونه', 'type' => 'gym'], 'sports' => [['id' => 1, 'name' => 'والیبال']], 'days' => [['date' => '2026-11-22', 'weekday' => 1, 'weekday_label' => 'یکشنبه', 'slots' => [['slot_id' => 1, 'start_time' => '09:00', 'end_time' => '10:00', 'status' => 'available', 'reservation' => null]]]]],
+                '/reservations|get' => ['data' => [['id' => 1, 'hall' => ['id' => 1, 'name' => 'سالن نمونه'], 'reserve_date' => '2026-11-23', 'weekday_label' => 'دوشنبه', 'start_time' => '09:00', 'end_time' => '10:00', 'sport' => ['id' => 1, 'name' => 'والیبال'], 'team_size' => 4, 'note' => null, 'status' => 'active', 'can_cancel' => true, 'created_at' => '2026-11-22T09:00:00+03:30']], 'meta' => ['current_page' => 1, 'per_page' => 15]],
+                '/reservations|post' => ['data' => ['id' => 1, 'hall' => ['id' => 1, 'name' => 'سالن نمونه'], 'reserve_date' => '2026-11-23', 'weekday_label' => 'دوشنبه', 'start_time' => '09:00', 'end_time' => '10:00', 'sport' => ['id' => 1, 'name' => 'والیبال'], 'team_size' => 4, 'note' => null, 'status' => 'active', 'can_cancel' => true, 'created_at' => '2026-11-22T09:00:00+03:30']],
                 '/reservations/{reservation}/cancel|post' => ['data' => ['id' => 1, 'is_active' => null]],
                 '/guest-requests|get' => ['data' => [], 'meta' => ['current_page' => 1, 'per_page' => 15]],
                 '/guest-requests|post' => ['data' => ['id' => 1, 'status' => 'pending', 'nights' => 1]],
-                '/app/version|get' => ['data' => ['app_min_version' => '1.0.0', 'app_download_url' => 'https://example.test/app']],
+                '/guest-requests/status|post' => ['data' => [['id' => 42, 'arrival_date' => '2030-01-15', 'nights' => 2, 'status' => 'rejected', 'admin_note' => 'علت رد: اطلاعات درخواست نیاز به اصلاح دارد.', 'assignment' => ['note' => 'یادداشت مسئول تخصیص', 'images' => [['id' => 7, 'url' => 'https://example.test/storage/attachments/guest-request.jpg', 'mime_type' => 'image/jpeg', 'size' => 245760]]]]], 'links' => ['first' => '...', 'last' => '...', 'prev' => null, 'next' => null], 'meta' => ['current_page' => 1, 'per_page' => 15, 'total' => 1]],
+                '/app/version|get' => ['data' => ['current_version' => '2.3.0', 'app_latest_version' => '2.4.0', 'app_min_version' => null, 'update_available' => true, 'update_required' => false, 'description' => 'بهبودها و اصلاحات این نسخه', 'published_at' => '2030-01-01T09:00:00+00:00', 'mandatory_at' => '2030-01-04T09:00:00+00:00', 'app_download_url' => 'https://example.test/app']],
             ];
 
             $addResponse = static function (Operation $operation, int $status, string $description): void {
@@ -106,27 +113,57 @@ class AppServiceProvider extends ServiceProvider
                         }
                     }
                     $isPublic = in_array($route, ['/captcha', '/register', '/login', '/app/version'], true)
-                        || ($route === '/guest-requests' && $method === 'post');
+                        || $route === '/auth/samad'
+                        || in_array($route, ['/halls', '/halls/{hall}/slots', '/reservations', '/reservations/{reservation}/cancel'], true)
+                        || str_starts_with($route, '/tickets')
+                        || (in_array($route, ['/guest-requests', '/guest-requests/status'], true) && $method === 'post');
 
                     if (! $isPublic) {
-                        $addResponse($operation, 401, 'توکن احراز هویت معتبر نیست یا ارسال نشده است.');
+                        $addResponse($operation, 401, 'توکن دسترسی معتبر نیست یا ارسال نشده است.');
                         $addResponse($operation, 403, 'دسترسی کاربر رد شده یا حساب او فعال نیست.');
+                    }
+
+                    if ($operationKey === '/reservations|post') {
+                        $addResponse($operation, 409, "\u{0633}\u{0627}\u{0646}\u{0633} \u{0642}\u{0628}\u{0644}\u{0627}\u{064B} \u{0631}\u{0632}\u{0631}\u{0648} \u{0634}\u{062F}\u{0647} \u{0627}\u{0633}\u{062A}.");
+                    }
+
+                    if (in_array($operationKey, ['/reservations|get', '/reservations|post', '/reservations/{reservation}/cancel|post'], true)) {
+                        $addResponse($operation, 403, 'دسترسی به این عملیات رد شده است.');
+                        $addResponse($operation, 404, 'حساب، سانس یا رزرو موردنظر پیدا نشد.');
+                        $addResponse($operation, 429, 'درخواست از محدودکنندهٔ شبکه یا میزبانی عبور نکرده است.');
+                    }
+
+                    if ($operationKey === '/reservations/{reservation}/cancel|post') {
+                        $addResponse($operation, 409, 'این رزرو قبلاً لغو شده است.');
+                    }
+
+                    if ($route === '/halls/{hall}/availability' && $method === 'get') {
+                        $addResponse($operation, 429, 'درخواست از محدودکنندهٔ شبکه یا میزبانی عبور نکرده است.');
                     }
 
                     if (str_contains($route, '{')) {
                         $addResponse($operation, 404, 'منبع موردنظر پیدا نشد یا به کاربر جاری تعلق ندارد.');
                     }
 
-                    $hasValidation = ($route === '/tickets' && $method === 'get')
-                        || ($route === '/halls/{hall}/slots' && $method === 'get')
-                        || ($method === 'post' && in_array($route, ['/register', '/login', '/tickets', '/tickets/{ticket}/replies', '/reservations', '/guest-requests'], true));
+                    $hasValidation = str_starts_with($route, '/tickets')
+                        || (in_array($route, ['/halls/{hall}/slots', '/halls/{hall}/availability'], true) && $method === 'get')
+                        || ($route === '/reservations' && $method === 'get')
+                        || ($route === '/auth/samad' && $method === 'post')
+                        || ($method === 'post' && in_array($route, ['/register', '/login', '/tickets', '/tickets/{ticket}/replies', '/reservations'], true));
 
                     if ($hasValidation) {
                         $addResponse($operation, 422, 'ورودی‌ها نامعتبر هستند؛ پاسخ شامل message و errors است.');
                     }
 
+                    if ($route === '/auth/samad' && $method === 'post') {
+                        $addResponse($operation, 403, 'حساب کاربری دانشجو فعال نیست.');
+                        $addResponse($operation, 409, 'کد ملی یا شمارهٔ دانشجویی با حساب دیگری تداخل دارد.');
+                    }
+
                     if (($route === '/captcha' && $method === 'get')
-                        || ($method === 'post' && in_array($route, ['/register', '/login', '/guest-requests'], true))) {
+                        || ($route === '/auth/samad' && $method === 'post')
+                        || str_starts_with($route, '/tickets')
+                        || ($method === 'post' && in_array($route, ['/register', '/login'], true))) {
                         $addResponse($operation, 429, 'محدودیت تعداد درخواست‌ها رد شده است.');
                     }
                 }
@@ -136,9 +173,14 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('captcha', fn (Request $request): Limit => Limit::perMinute(12)->by($request->ip()));
         RateLimiter::for('register', fn (Request $request): Limit => Limit::perHour(5)->by($request->ip()));
         RateLimiter::for('login-ip', fn (Request $request): Limit => Limit::perMinute(30)->by($request->ip()));
-        RateLimiter::for('guest-requests', fn (Request $request): array => [
-            Limit::perHour(10)->by($request->ip()),
-            Limit::perHour(3)->by($request->ip().'|'.hash('sha256', (string) $request->input('guest_national_id'))),
+        RateLimiter::for('samad-auth', fn (Request $request): Limit => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('ticket-public', fn (Request $request): array => [
+            Limit::perMinute(5)->by($request->ip()),
+            Limit::perHour(20)->by($request->ip()),
+        ]);
+        RateLimiter::for('ticket-access', fn (Request $request): array => [
+            Limit::perMinute(30)->by($request->ip()),
+            Limit::perHour(300)->by($request->ip()),
         ]);
     }
 }
