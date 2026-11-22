@@ -36,22 +36,22 @@ class SettingResource extends BaseResource
         return $schema
             ->components([
                 TextInput::make('key')
-                    ->label('ط¹ظ†ظˆط§ظ† طھظ†ط¸غŒظ…')
+                    ->label('عنوان تنظیم')
                     ->formatStateUsing(fn (?string $state): ?string => $state ? self::settingLabel($state) : null)
                     ->dehydrateStateUsing(fn (?string $state): ?string => self::settingKey($state))
                     ->disabled(fn (string $operation): bool => $operation === 'edit')
                     ->rules(['not_in:app_latest_version,app_min_version,app_download_url'])
                     ->required(),
                 Textarea::make('value')
-                    ->label('ظ…ظ‚ط¯ط§ط± طھظ†ط¸غŒظ…')
+                    ->label('مقدار تنظیم')
                     ->visible(fn (?Setting $record): bool => $record?->key !== 'reservation_reserver_visibility')
                     ->columnSpanFull(),
                 Select::make('value')
-                    ->label('ظ…ظ‚ط¯ط§ط± ظ†ظ…ط§غŒط´ ظ†ط§ظ… ط±ط²ط±ظˆع©ظ†ظ†ط¯ظ‡')
+                    ->label('مقدار نمایش نام رزروکننده')
                     ->options([
-                        'masked' => 'ظ†ط§ظ… ظ…ط®طھطµط±',
-                        'full' => 'ظ†ط§ظ… ع©ط§ظ…ظ„',
-                        'none' => 'ظ¾ظ†ظ‡ط§ظ†',
+                        'masked' => 'نام کوتاه',
+                        'full' => 'نام کامل',
+                        'none' => 'پنهان',
                     ])
                     ->required()
                     ->visible(fn (?Setting $record): bool => $record?->key === 'reservation_reserver_visibility'),
@@ -63,7 +63,7 @@ class SettingResource extends BaseResource
         return $table
             ->columns([
                 TextColumn::make('key')
-                    ->label('ط¹ظ†ظˆط§ظ† طھظ†ط¸غŒظ…')
+                    ->label('عنوان تنظیم')
                     ->formatStateUsing(fn (string $state): string => self::settingLabel($state))
                     ->searchable(),
                 TextColumn::make('created_at')
@@ -81,7 +81,7 @@ class SettingResource extends BaseResource
                 //
             ])
             ->recordActions([
-                EditAction::make()->extraModalFooterActions([HelpActions::make('ط±ط§ظ‡ظ†ظ…ط§غŒ طھظ†ط¸غŒظ…ط§طھ', 'filament.help.settings', 'editHelp')]),
+                EditAction::make()->extraModalFooterActions([HelpActions::make('راهنمای تنظیمات', 'filament.help.settings', 'editHelp')]),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
@@ -110,11 +110,11 @@ class SettingResource extends BaseResource
     private static function settingLabel(string $key): string
     {
         return [
-            'guest_default_nights' => 'ط´ظ…ط§ط± ط´ط¨â€Œظ‡ط§غŒ ظ¾غŒط´â€Œظپط±ط¶ ظ…ظ‡ظ…ط§ظ†',
+            'guest_default_nights' => 'شمار شب‌های پیش‌فرض میهمان',
             'reservation_window_days' => 'بازهٔ رزرو سالن به روز',
             'reservation_max_active_per_user' => 'سقف رزرو فعال هر کاربر',
             'reservation_reserver_visibility' => 'نمایش اطلاعات رزروکننده',
-        ][$key] ?? 'طھظ†ط¸غŒظ… ط³ظپط§ط±ط´غŒ';
+        ][$key] ?? 'تنظیم سفارشی';
     }
 
     private static function settingKey(?string $label): ?string
@@ -124,7 +124,7 @@ class SettingResource extends BaseResource
         }
 
         return array_flip([
-            'guest_default_nights' => 'ط´ظ…ط§ط± ط´ط¨â€Œظ‡ط§غŒ ظ¾غŒط´â€Œظپط±ط¶ ظ…ظ‡ظ…ط§ظ†',
+            'guest_default_nights' => 'شمار شب‌های پیش‌فرض میهمان',
             'reservation_window_days' => 'بازهٔ رزرو سالن به روز',
             'reservation_max_active_per_user' => 'سقف رزرو فعال هر کاربر',
             'reservation_reserver_visibility' => 'نمایش اطلاعات رزروکننده',
