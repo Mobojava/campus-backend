@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CaptchaController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\GuestRequestController;
 use App\Http\Controllers\Api\HallController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\SamadAuthenticationController;
 use App\Http\Controllers\Api\TicketController;
@@ -35,6 +36,11 @@ Route::post('/tickets/{ticket}/close', [TicketController::class, 'close'])->midd
 Route::middleware(['auth:sanctum', EnsureActiveUser::class])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:notifications-poll');
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->middleware('throttle:notifications-poll');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->middleware('throttle:notifications-poll');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('throttle:notifications-poll');
 
     Route::get('/guest-requests', [GuestRequestController::class, 'index']);
 });

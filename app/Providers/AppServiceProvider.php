@@ -67,6 +67,10 @@ class AppServiceProvider extends ServiceProvider
                 '/guest-requests|get' => ['data' => [], 'meta' => ['current_page' => 1, 'per_page' => 15]],
                 '/guest-requests|post' => ['data' => ['id' => 1, 'status' => 'pending', 'nights' => 1]],
                 '/guest-requests/status|post' => ['data' => [['id' => 42, 'arrival_date' => '2030-01-15', 'nights' => 2, 'status' => 'rejected', 'admin_note' => 'علت رد: اطلاعات درخواست نیاز به اصلاح دارد.', 'assignment' => ['note' => 'یادداشت مسئول تخصیص', 'images' => [['id' => 7, 'url' => 'https://example.test/storage/attachments/guest-request.jpg', 'mime_type' => 'image/jpeg', 'size' => 245760]]]]], 'links' => ['first' => '...', 'last' => '...', 'prev' => null, 'next' => null], 'meta' => ['current_page' => 1, 'per_page' => 15, 'total' => 1]],
+                '/notifications|get' => ['items' => [['id' => 12, 'type' => 'ticket_replied', 'title' => 'پاسخ جدید برای تیکت شما', 'body' => 'برای تیکت شما پاسخ تازه‌ای ثبت شد. برای مشاهده به برنامه مراجعه کنید.', 'data' => ['ticket_id' => 5], 'is_read' => false, 'created_at' => '2026-11-26T10:30:00+03:30']], 'unread_count' => 1, 'latest_id' => 12],
+                '/notifications/unread-count|get' => ['unread_count' => 1],
+                '/notifications/{notification}/read|post' => ['message' => 'اعلان خوانده‌شده علامت‌گذاری شد.', 'data' => ['id' => 12, 'type' => 'ticket_replied', 'title' => 'پاسخ جدید برای تیکت شما', 'body' => 'برای تیکت شما پاسخ تازه‌ای ثبت شد. برای مشاهده به برنامه مراجعه کنید.', 'data' => ['ticket_id' => 5], 'is_read' => true, 'created_at' => '2026-11-26T10:30:00+03:30'], 'unread_count' => 0],
+                '/notifications/read-all|post' => ['message' => 'همهٔ اعلان‌ها خوانده‌شده علامت‌گذاری شدند.', 'updated_count' => 3],
                 '/app/version|get' => ['data' => ['current_version' => '2.3.0', 'app_latest_version' => '2.4.0', 'app_min_version' => null, 'update_available' => true, 'update_required' => false, 'description' => 'بهبودها و اصلاحات این نسخه', 'published_at' => '2030-01-01T09:00:00+00:00', 'mandatory_at' => '2030-01-04T09:00:00+00:00', 'app_download_url' => 'https://example.test/app']],
             ];
 
@@ -148,6 +152,7 @@ class AppServiceProvider extends ServiceProvider
                     $hasValidation = str_starts_with($route, '/tickets')
                         || (in_array($route, ['/halls/{hall}/slots', '/halls/{hall}/availability'], true) && $method === 'get')
                         || ($route === '/reservations' && $method === 'get')
+                        || ($route === '/notifications' && $method === 'get')
                         || ($route === '/auth/samad' && $method === 'post')
                         || ($method === 'post' && in_array($route, ['/register', '/login', '/tickets', '/tickets/{ticket}/replies', '/reservations'], true));
 
@@ -163,6 +168,7 @@ class AppServiceProvider extends ServiceProvider
                     if (($route === '/captcha' && $method === 'get')
                         || ($route === '/auth/samad' && $method === 'post')
                         || str_starts_with($route, '/tickets')
+                        || str_starts_with($route, '/notifications')
                         || ($method === 'post' && in_array($route, ['/register', '/login'], true))) {
                         $addResponse($operation, 429, 'محدودیت تعداد درخواست‌ها رد شده است.');
                     }
@@ -182,5 +188,6 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by($request->ip()),
             Limit::perHour(300)->by($request->ip()),
         ]);
+        RateLimiter::for('notifications-poll', fn (Request $request): Limit => Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
     }
 }
