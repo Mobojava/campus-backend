@@ -4,9 +4,11 @@ namespace App\Filament\Resources\Tickets;
 
 use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Tickets\Pages\ManageTickets;
+use App\Filament\Resources\Tickets\Pages\TicketChat;
 use App\Filament\Support\HelpActions;
 use App\Models\Ticket;
 use App\Services\ActivityLogger;
+use App\Services\NotificationService;
 use App\Support\JalaliDate;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -30,28 +32,32 @@ class TicketResource extends BaseResource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static string|\UnitEnum|null $navigationGroup = "\u{062E}\u{062F}\u{0645}\u{0627}\u{062A} \u{062F}\u{0627}\u{0646}\u{0634}\u{062C}\u{0648}\u{06CC}\u{06CC}";
+
+    protected static ?string $navigationParentItem = "\u{067E}\u{0634}\u{062A}\u{06CC}\u{0628}\u{0627}\u{0646}\u{06CC}";
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
                 Select::make('category_id')
-                    ->label('ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ')
+                    ->label('دسته‌بندی')
                     ->relationship('category', 'name')
                     ->required(),
                 Select::make('type')
-                    ->label('ع¯ظˆظ†ظ‡ظ” ط¯ط±ط®ظˆط§ط³طھ')
+                    ->label('گونهٔ درخواست')
                     ->options([
-                        'problem' => 'ع¯ط²ط§ط±ط´ ظ…ط´ع©ظ„',
-                        'criticism' => 'ط§ظ†طھظ‚ط§ط¯',
-                        'suggestion' => 'ظ¾غŒط´ظ†ظ‡ط§ط¯',
-                        'comment' => 'ظ†ط¸ط±',
+                        'problem' => 'گزارش مشکل',
+                        'criticism' => 'انتقاد',
+                        'suggestion' => 'پیشنهاد',
+                        'comment' => 'نظر',
                     ])
                     ->required(),
                 TextInput::make('title')
-                    ->label('ط¹ظ†ظˆط§ظ†')
+                    ->label('عنوان')
                     ->required(),
                 Textarea::make('body')
-                    ->label('ط´ط±ط­ ط¯ط±ط®ظˆط§ط³طھ')
+                    ->label('شرح درخواست')
                     ->required()
                     ->columnSpanFull(),
             ]);
@@ -60,54 +66,61 @@ class TicketResource extends BaseResource
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn (Ticket $record): string => static::getUrl('chat', ['record' => $record]))
             ->columns([
                 TextColumn::make('user.student_number')
-                    ->label('ط´ظ…ط§ط±ظ‡ظ” ط¯ط§ظ†ط´ط¬ظˆغŒغŒ')
+                    ->label('شمارهٔ دانشجویی')
                     ->searchable(),
                 TextColumn::make('category.name')
-                    ->label('ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ')
+                    ->label('دسته‌بندی')
                     ->searchable(),
                 TextColumn::make('type')
-                    ->label('ع¯ظˆظ†ظ‡ظ” ط¯ط±ط®ظˆط§ط³طھ')
-                    ->formatStateUsing(fn (string $state): string => ['problem' => 'ع¯ط²ط§ط±ط´ ظ…ط´ع©ظ„', 'criticism' => 'ط§ظ†طھظ‚ط§ط¯', 'suggestion' => 'ظ¾غŒط´ظ†ظ‡ط§ط¯', 'comment' => 'ظ†ط¸ط±'][$state] ?? $state)
+                    ->label('گونهٔ درخواست')
+                    ->formatStateUsing(fn (string $state): string => ['problem' => 'گزارش مشکل', 'criticism' => 'انتقاد', 'suggestion' => 'پیشنهاد', 'comment' => 'نظر'][$state] ?? $state)
                     ->badge(),
                 TextColumn::make('title')
-                    ->label('ط¹ظ†ظˆط§ظ†')
+                    ->label('عنوان')
                     ->searchable(),
                 TextColumn::make('status')
-                    ->label('ظˆط¶ط¹غŒطھ')
-                    ->formatStateUsing(fn (string $state): string => ['open' => 'ط¨ط§ط²', 'answered' => 'ظ¾ط§ط³ط®â€Œط¯ط§ط¯ظ‡â€Œط´ط¯ظ‡', 'closed' => 'ط¨ط³طھظ‡'][$state] ?? $state)
+                    ->label('وضعیت')
+                    ->formatStateUsing(fn (string $state): string => ['open' => 'باز', 'answered' => 'پاسخ‌داده‌شده', 'closed' => 'بسته'][$state] ?? $state)
                     ->badge(),
                 TextColumn::make('created_at')
-                    ->label('ط²ظ…ط§ظ† ط«ط¨طھ')
+                    ->label('زمان ثبت')
                     ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->label('ط¢ط®ط±غŒظ† طھط؛غŒغŒط±')
+                    ->label('آخرین تغییر')
                     ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('status')->label('ظˆط¶ط¹غŒطھ')->options(['open' => 'ط¨ط§ط²', 'answered' => 'ظ¾ط§ط³ط®â€Œط¯ط§ط¯ظ‡â€Œط´ط¯ظ‡', 'closed' => 'ط¨ط³طھظ‡']),
-                SelectFilter::make('category_id')->label('ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ')->relationship('category', 'name'),
+                SelectFilter::make('status')->label('وضعیت')->options(['open' => 'باز', 'answered' => 'پاسخ‌داده‌شده', 'closed' => 'بسته']),
+                SelectFilter::make('category_id')->label('دسته‌بندی')->relationship('category', 'name'),
             ])
             ->recordActions([
-                Action::make('view')->label('ظ†ظ…ط§غŒط´ ط¬ط²ط¦غŒط§طھ')->modalContent(fn (Ticket $record) => view('filament.tickets.details', [
+                Action::make('chat')
+                    ->label('گفت‌وگو')
+                    ->icon(Heroicon::OutlinedChatBubbleLeftRight)
+                    ->url(fn (Ticket $record): string => static::getUrl('chat', ['record' => $record])),
+                Action::make('view')->label('نمایش جزئیات')->modalContent(fn (Ticket $record) => view('filament.tickets.details', [
                     'ticket' => $record->load(['user', 'category', 'replies.user', 'attachments']),
-                ]))->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel('ط¨ط³طھظ†'),
-                EditAction::make()->label('ظˆغŒط±ط§غŒط´')->extraModalFooterActions([HelpActions::make('راهنمای تیکت‌ها', 'filament.help.tickets', 'editHelp')]),
-                Action::make('reply')->label('ط«ط¨طھ ظ¾ط§ط³ط®')->form([Textarea::make('body')->label('ظ…طھظ† ظ¾ط§ط³ط®')->required()->maxLength(10000)])->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record, array $data): void {
+                ]))->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel('بستن'),
+                EditAction::make()->label('ویرایش')->extraModalFooterActions([HelpActions::make('راهنمای تیکت‌ها', 'filament.help.tickets', 'editHelp')]),
+                Action::make('reply')->label('ثبت پاسخ')->form([Textarea::make('body')->label('متن پاسخ')->required()->maxLength(10000)])->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record, array $data): void {
                     $reply = $record->replies()->create(['user_id' => auth()->id(), 'body' => $data['body']]);
                     $record->update(['status' => 'answered']);
                     app(ActivityLogger::class)->log('ticket.replied', $record, ['reply_id' => $reply->id]);
+                    app(NotificationService::class)->notifyTicketReplied($record);
                 }),
-                Action::make('close')->label('ط¨ط³طھظ† ط¯ط±ط®ظˆط§ط³طھ')->color('danger')->requiresConfirmation()->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record): void {
+                Action::make('close')->label('بستن درخواست')->color('danger')->requiresConfirmation()->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record): void {
                     $record->update(['status' => 'closed', 'closed_at' => now(), 'closed_by' => auth()->id()]);
                     app(ActivityLogger::class)->log('ticket.closed', $record);
+                    app(NotificationService::class)->notifyTicketClosed($record);
                 }),
-                Action::make('reopen')->label('ط¨ط§ط²ع¯ط´ط§غŒغŒ ط¯ط±ط®ظˆط§ط³طھ')->visible(fn (Ticket $record): bool => $record->status === 'closed')->action(function (Ticket $record): void {
+                Action::make('reopen')->label('بازگشایی درخواست')->visible(fn (Ticket $record): bool => $record->status === 'closed')->action(function (Ticket $record): void {
                     $record->update(['status' => 'open', 'closed_at' => null, 'closed_by' => null]);
                     app(ActivityLogger::class)->log('ticket.reopened', $record);
                 }),
@@ -119,6 +132,7 @@ class TicketResource extends BaseResource
     {
         return [
             'index' => ManageTickets::route('/'),
+            'chat' => TicketChat::route('/{record}/chat'),
         ];
     }
 }

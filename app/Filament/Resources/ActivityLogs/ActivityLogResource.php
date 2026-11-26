@@ -33,16 +33,16 @@ class ActivityLogResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make('user.student_number')->label('User')->searchable(),
-                TextColumn::make('action')->searchable(),
-                TextColumn::make('subject_type')->toggleable(),
-                TextColumn::make('subject_id')->sortable(),
-                TextColumn::make('properties')->formatStateUsing(fn (?array $state): string => json_encode($state, JSON_UNESCAPED_UNICODE) ?: ''),
-                TextColumn::make('created_at')->formatStateUsing(fn ($state): ?string => JalaliDate::format($state, 'Y/m/d H:i'))->sortable(),
+                TextColumn::make('user.student_number')->label('شمارهٔ کاربری')->searchable(),
+                TextColumn::make('action')->label('رویداد')->formatStateUsing(fn (string $state): string => self::translateAction($state))->searchable(),
+                TextColumn::make('subject_type')->label('گونهٔ موضوع')->formatStateUsing(fn (?string $state): string => self::translateSubject($state))->toggleable(),
+                TextColumn::make('subject_id')->label('شناسهٔ موضوع')->sortable(),
+                TextColumn::make('properties')->label('جزئیات')->state(fn (ActivityLog $record): string => self::translateProperties($record->properties)),
+                TextColumn::make('created_at')->label('زمان رویداد')->formatStateUsing(fn ($state): ?string => JalaliDate::format($state, 'Y/m/d H:i'))->sortable(),
             ])
             ->filters([
-                SelectFilter::make('user_id')->relationship('user', 'student_number'),
-                SelectFilter::make('action')->options(fn (): array => ActivityLog::query()->distinct()->orderBy('action')->pluck('action', 'action')->all()),
+                SelectFilter::make('user_id')->label('کاربر')->relationship('user', 'student_number'),
+                SelectFilter::make('action')->label('رویداد')->options(fn (): array => ActivityLog::query()->distinct()->orderBy('action')->pluck('action', 'action')->mapWithKeys(fn (string $action): array => [$action => self::translateAction($action)])->all()),
             ])
             ->recordActions([])
             ->toolbarActions([]);
@@ -66,5 +66,75 @@ class ActivityLogResource extends BaseResource
     public static function canDelete(Model $record): bool
     {
         return false;
+    }
+
+    private static function translateAction(string $action): string
+    {
+        return [
+            'register' => 'ثبت‌نام کاربر',
+            'login' => 'ورود کاربر',
+            'login.failed' => 'تلاش ناموفق برای ورود',
+            'ticket.created' => 'ثبت درخواست',
+            'ticket.replied' => 'پاسخ به درخواست',
+            'ticket.closed' => 'بستن درخواست',
+            'ticket.reopened' => 'بازگشایی درخواست',
+            'reservation.created' => 'ثبت رزرو',
+            'reservation.cancelled' => 'لغو رزرو',
+            'guest_request.created' => 'ثبت درخواست مهمان',
+            'guest_request.assigned' => 'تخصیص خوابگاه',
+            'guest_request.approved' => 'تأیید درخواست مهمان',
+            'guest_request.rejected' => 'رد درخواست مهمان',
+            'user.approved' => 'تأیید کاربر',
+            'user.rejected' => 'رد کاربر',
+            'user.disabled' => 'مسدودسازی کاربر',
+            'user.unblocked' => 'رفع مسدودی کاربر',
+            'user.password_reset' => 'تغییر گذرواژهٔ کاربر',
+            'app.update_requested' => 'ثبت نسخهٔ تازهٔ برنامه',
+            'notification.sent' => 'ارسال اعلان',
+        ][$action] ?? 'رویداد دیگر';
+    }
+
+    private static function translateSubject(?string $subject): string
+    {
+        return match ($subject) {
+            'App\\Models\\User' => 'کاربر',
+            'App\\Models\\Ticket' => 'درخواست',
+            'App\\Models\\Reservation' => 'رزرو',
+            'App\\Models\\GuestRequest' => 'درخواست مهمان',
+            'App\\Models\\Notification' => 'اعلان',
+            'App\\Models\\Announcement' => 'اطلاعیه',
+            default => $subject ? 'موضوع دیگر' : '—',
+        };
+    }
+
+    private static function translateProperties(?array $properties): string
+    {
+        if (! $properties) {
+            return '—';
+        }
+
+        $labels = [
+            'status' => 'وضعیت',
+            'national_id_hash' => 'شناسهٔ رمزنگاری‌شده',
+            'reply_id' => 'شناسهٔ پاسخ',
+            'assignment_id' => 'شناسهٔ تخصیص',
+            'dormitory_id' => 'شناسهٔ خوابگاه',
+            'type' => 'گونهٔ اعلان',
+            'recipient_id' => 'شناسهٔ گیرنده',
+        ];
+        $values = [
+            'pending' => 'در انتظار بررسی',
+            'active' => 'فعال',
+            'answered' => 'پاسخ‌داده‌شده',
+            'closed' => 'بسته',
+            'assigned' => 'تخصیص‌یافته',
+            'approved' => 'تأییدشده',
+            'rejected' => 'ردشده',
+            'disabled' => 'مسدود',
+        ];
+
+        return collect($properties)
+            ->map(fn (mixed $value, string $key): string => ($labels[$key] ?? 'جزئیات').': '.(is_string($value) ? ($values[$value] ?? 'ثبت‌شده') : (is_scalar($value) ? (string) $value : 'ثبت‌شده')))
+            ->implode('، ');
     }
 }
