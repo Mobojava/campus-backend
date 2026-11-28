@@ -71,7 +71,7 @@ class AppServiceProvider extends ServiceProvider
                 '/notifications/unread-count|get' => ['unread_count' => 1],
                 '/notifications/{notification}/read|post' => ['message' => 'اعلان خوانده‌شده علامت‌گذاری شد.', 'data' => ['id' => 12, 'type' => 'ticket_replied', 'title' => 'پاسخ جدید برای تیکت شما', 'body' => 'برای تیکت شما پاسخ تازه‌ای ثبت شد. برای مشاهده به برنامه مراجعه کنید.', 'data' => ['ticket_id' => 5], 'is_read' => true, 'created_at' => '2026-11-26T10:30:00+03:30'], 'unread_count' => 0],
                 '/notifications/read-all|post' => ['message' => 'همهٔ اعلان‌ها خوانده‌شده علامت‌گذاری شدند.', 'updated_count' => 3],
-                '/app/version|get' => ['data' => ['current_version' => '2.3.0', 'app_latest_version' => '2.4.0', 'app_min_version' => null, 'update_available' => true, 'update_required' => false, 'description' => 'بهبودها و اصلاحات این نسخه', 'published_at' => '2030-01-01T09:00:00+00:00', 'mandatory_at' => '2030-01-04T09:00:00+00:00', 'app_download_url' => 'https://example.test/app']],
+                '/app/version|get' => ['data' => ['current_version' => '2.3.0', 'app_latest_version' => '2.4.0', 'app_min_version' => null, 'update_available' => true, 'update_required' => false, 'description' => 'بهبودها و اصلاحات این نسخه', 'published_at' => '2030-01-01T09:00:00+00:00', 'mandatory_at' => '2030-01-04T09:00:00+00:00', 'app_download_url' => 'https://example.test/app', 'latest_version_code' => 24, 'latest_version_name' => '2.4.0', 'min_required_version_code' => 20, 'release_notes' => 'بهبودها و اصلاحات این نسخه', 'apk_size' => 24576000, 'apk_sha256' => '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef', 'download_url' => 'https://example.test/api/app/download/24', 'is_mandatory' => false]],
             ];
 
             $addResponse = static function (Operation $operation, int $status, string $description): void {
@@ -117,6 +117,7 @@ class AppServiceProvider extends ServiceProvider
                         }
                     }
                     $isPublic = in_array($route, ['/captcha', '/register', '/login', '/app/version'], true)
+                        || str_starts_with($route, '/app/download')
                         || $route === '/auth/samad'
                         || in_array($route, ['/halls', '/halls/{hall}/slots', '/reservations', '/reservations/{reservation}/cancel'], true)
                         || str_starts_with($route, '/tickets')
@@ -167,6 +168,8 @@ class AppServiceProvider extends ServiceProvider
 
                     if (($route === '/captcha' && $method === 'get')
                         || ($route === '/auth/samad' && $method === 'post')
+                        || $route === '/app/version'
+                        || str_starts_with($route, '/app/download')
                         || str_starts_with($route, '/tickets')
                         || str_starts_with($route, '/notifications')
                         || ($method === 'post' && in_array($route, ['/register', '/login'], true))) {
@@ -189,5 +192,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(300)->by($request->ip()),
         ]);
         RateLimiter::for('notifications-poll', fn (Request $request): Limit => Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        RateLimiter::for('app-release-info', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip()));
+        RateLimiter::for('app-download', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
     }
 }

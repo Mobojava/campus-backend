@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AppDownloadController;
 use App\Http\Controllers\Api\AppVersionController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CaptchaController;
@@ -25,7 +26,11 @@ Route::post('/reservations', [ReservationController::class, 'store']);
 Route::post('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel']);
 Route::post('/guest-requests', [GuestRequestController::class, 'store']);
 Route::post('/guest-requests/status', [GuestRequestController::class, 'status']);
-Route::get('/app/version', AppVersionController::class);
+Route::get('/app/version', AppVersionController::class)->middleware('throttle:app-release-info');
+Route::get('/app/download/{version_code}', AppDownloadController::class)
+    ->whereNumber('version_code')
+    ->middleware('throttle:app-download')
+    ->name('api.app.download');
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::post('/tickets', [TicketController::class, 'store'])->middleware('throttle:ticket-public');
 Route::get('/tickets', [TicketController::class, 'index'])->middleware('throttle:ticket-access');

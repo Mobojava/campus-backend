@@ -120,6 +120,16 @@ return [
 - `POST /api/notifications/read-all` همهٔ اعلان‌های خوانده‌نشدهٔ کاربر را خوانده‌شده می‌کند.
 
 نوع اعلان (`type`) یکی از `ticket_replied`، `ticket_closed`، `guest_request_updated` یا `announcement` است. فیلد `data` فقط شناسه‌های فنی مثل `ticket_id`، `guest_request_id` یا `announcement_id` را دارد و متن تیکت، کد ملی، شمارهٔ همراه یا گذرواژه در آن نیست. برای polling از `after_id=latest_id` استفاده کنید؛ اعلان فوری بیرون از برنامه (FCM) در این نسخه پیاده‌سازی نشده و فقط کانال درون‌برنامه وجود دارد.
+
+## به‌روزرسانی اپلیکیشن اندروید
+
+فایل APK روی دیسک خصوصی سرور نگهداری می‌شود و مسیر واقعی آن در پاسخ‌ها نمی‌آید. اپلیکیشن نسخهٔ خود را با `versionCode` مقایسه می‌کند.
+
+- `GET /api/app/version?current_version=2.3.0` کلیدهای قبلی را بدون تغییر برمی‌گرداند و کلیدهای تازهٔ `latest_version_code`، `latest_version_name`، `min_required_version_code`، `release_notes`، `apk_size`، `apk_sha256`، `download_url` و `is_mandatory` را اضافه می‌کند. اگر نسخهٔ فعالی نباشد این کلیدها `null` هستند.
+- `GET /api/app/download/{version_code}` فقط نسخهٔ فعال را با `Content-Type: application/vnd.android.package-archive` و پشتیبانی از `Range` می‌فرستد. هدر `ETag` برابر SHA-256 فایل است و نسخهٔ غیرفعال یا نامعتبر `404` می‌گیرد.
+- `GET /download/latest` به آخرین نسخهٔ فعال هدایت می‌کند و برای دکمهٔ دانلود صفحهٔ اصلی است.
+
+حداقل نسخهٔ لازم (`min_required_version_code`) از آخرین نسخهٔ فعال اجباری می‌آید و اگر نسخهٔ اجباری فعالی نباشد مقدار `0` است. این API وضعیت را اعلام می‌کند؛ نمایش پنجره، مسدودکردن ادامهٔ کار و بازکردن لینک دانلود باید در اپلیکیشن پیاده‌سازی شود.
 MARKDOWN,
     ],
 
