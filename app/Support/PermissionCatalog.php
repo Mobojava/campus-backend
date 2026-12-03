@@ -24,6 +24,12 @@ final class PermissionCatalog
                     'activity_logs.view' => 'مشاهدهٔ گزارش فعالیت‌ها',
                 ],
             ],
+            'reports' => [
+                'label' => 'گزارش‌ها',
+                'permissions' => [
+                    'reports.view' => 'مشاهدهٔ گزارش‌ها و خروجی اکسل',
+                ],
+            ],
             'users' => [
                 'label' => 'دانشجویان',
                 'permissions' => [
@@ -231,6 +237,7 @@ final class PermissionCatalog
                 'description' => 'مدیریت کاربران، تنظیمات، اعلان‌ها و اطلاعات پایهٔ سامانه.',
                 'permissions' => [
                     'dashboard.view', 'activity_logs.view',
+                    'reports.view',
                     'users.view', 'users.create', 'users.update', 'users.delete', 'users.approve', 'users.block', 'users.reset_password',
                     'announcements.view', 'announcements.create',
                     'app_updates.view', 'app_updates.create', 'app_updates.update', 'app_updates.delete',
