@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Support\PermissionCatalog;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -23,7 +24,7 @@ class UserFactory extends Factory
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'national_id' => fake()->unique()->numerify('##########'),
-            'student_number' => fake()->unique()->numerify('STU########'),
+            'student_number' => fake()->unique()->numerify('##########'),
             'phone' => fake()->numerify('09#########'),
             'password' => static::$password ??= Hash::make('password'),
             'gender' => fake()->randomElement(['male', 'female']),
@@ -36,5 +37,13 @@ class UserFactory extends Factory
     public function pending(): static
     {
         return $this->state(fn (array $attributes) => ['status' => 'pending']);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'role' => 'admin',
+            'status' => 'active',
+        ])->afterCreating(fn (User $user) => $user->assignRole(PermissionCatalog::SUPER_ADMIN));
     }
 }

@@ -162,6 +162,23 @@ final class PermissionCatalog
                     'sports.delete' => 'حذف رشتهٔ ورزشی',
                 ],
             ],
+            'tournaments' => [
+                'label' => 'مسابقات',
+                'permissions' => [
+                    'tournaments.view' => 'مشاهدهٔ مسابقات',
+                    'tournaments.create' => 'افزودن مسابقه',
+                    'tournaments.update' => 'ویرایش مسابقه',
+                    'tournaments.delete' => 'حذف مسابقه',
+                ],
+            ],
+            'teams' => [
+                'label' => 'تیم‌های مسابقات',
+                'permissions' => [
+                    'teams.view' => 'مشاهدهٔ تیم‌ها و صف بررسی',
+                    'teams.review' => 'تأیید، رد یا درخواست اصلاح تیم',
+                    'teams.update' => 'ویرایش نام و اعضای تیم',
+                ],
+            ],
             'categories' => [
                 'label' => 'دسته‌بندی‌ها',
                 'permissions' => [
@@ -248,6 +265,8 @@ final class PermissionCatalog
                     'halls.view', 'halls.create', 'halls.update', 'halls.delete',
                     'hall_slots.view', 'hall_slots.create', 'hall_slots.update', 'hall_slots.delete',
                     'sports.view', 'sports.create', 'sports.update', 'sports.delete',
+                    'tournaments.view', 'tournaments.create', 'tournaments.update', 'tournaments.delete',
+                    'teams.view', 'teams.review', 'teams.update',
                     'reservations.view', 'reservations.cancel',
                     'guest_requests.view', 'guest_assignments.view',
                     'tickets.view', 'user_reports.view',
@@ -262,6 +281,7 @@ final class PermissionCatalog
                     'guest_requests.view', 'guest_requests.assign', 'guest_requests.approve', 'guest_requests.reject',
                     'guest_assignments.view',
                     'reservations.view', 'reservations.cancel',
+                    'tournaments.view', 'teams.view', 'teams.review',
                     'dormitories.view', 'halls.view', 'hall_slots.view', 'sports.view', 'categories.view',
                     'user_reports.view', 'user_reports.create', 'user_reports.review',
                     'users.view', 'announcements.view',
@@ -288,6 +308,8 @@ final class PermissionCatalog
                 'permissions' => [
                     'dashboard.view',
                     'sports.view', 'sports.create', 'sports.update', 'sports.delete',
+                    'tournaments.view', 'tournaments.create', 'tournaments.update', 'tournaments.delete',
+                    'teams.view', 'teams.review', 'teams.update',
                     'halls.view', 'halls.create', 'halls.update', 'halls.delete',
                     'hall_slots.view', 'hall_slots.create', 'hall_slots.update', 'hall_slots.delete',
                     'categories.view',

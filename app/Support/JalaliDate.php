@@ -33,4 +33,34 @@ class JalaliDate
             return null;
         }
     }
+
+    /**
+     * Parse a Jalali date with optional time ("1404/01/01" or "1404/01/01 18:30").
+     */
+    public static function parseDateTime(?string $value, string $timezone = 'Asia/Tehran'): ?Carbon
+    {
+        $value = trim(PersianDigits::toEnglish((string) $value));
+
+        if (! preg_match('/^(\d{4}\/\d{1,2}\/\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?$/', $value, $matches)) {
+            return null;
+        }
+
+        $hour = $matches[2] ?? '0';
+        $minute = $matches[3] ?? '0';
+
+        if ((int) $hour > 23 || (int) $minute > 59) {
+            return null;
+        }
+
+        try {
+            $format = isset($matches[2]) ? 'Y/m/d H:i' : 'Y/m/d';
+            $input = isset($matches[2]) ? $matches[1].' '.$hour.':'.$minute : $matches[1];
+
+            return Carbon::instance(Jalalian::fromFormat($format, $input)->toCarbon())
+                ->setTimezone($timezone)
+                ->startOfMinute();
+        } catch (Throwable) {
+            return null;
+        }
+    }
 }

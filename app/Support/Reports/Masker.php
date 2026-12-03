@@ -14,6 +14,11 @@ final class Masker
         return self::mask($value, 4, 4, '***');
     }
 
+    public static function studentNumber(?string $value): string
+    {
+        return self::mask($value, 3, 2, '****');
+    }
+
     private static function mask(?string $value, int $prefixLength, int $suffixLength, string $mask): string
     {
         $value = trim((string) $value);

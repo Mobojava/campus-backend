@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PermissionCatalog;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -12,18 +13,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
         'first_name', 'last_name', 'national_id', 'student_number', 'phone', 'password',
         'gender', 'role', 'status', 'approved_at', 'approved_by',
     ];
 
-    protected $hidden = ['national_id', 'password', 'remember_token'];
+    protected $hidden = ['national_id', 'password', 'TOKEN', 'remember_token'];
 
     public function canAccessPanel(Panel $panel): bool
     {
@@ -33,6 +35,11 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function getFilamentName(): string
     {
         return trim($this->first_name.' '.$this->last_name) ?: $this->student_number;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole(PermissionCatalog::SUPER_ADMIN);
     }
 
     protected function casts(): array
@@ -96,5 +103,30 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function announcements(): HasMany
     {
         return $this->hasMany(Announcement::class, 'created_by');
+    }
+
+    public function reportsReceived(): HasMany
+    {
+        return $this->hasMany(UserReport::class);
+    }
+
+    public function reportsSubmitted(): HasMany
+    {
+        return $this->hasMany(UserReport::class, 'reporter_id');
+    }
+
+    public function captainedTeams(): HasMany
+    {
+        return $this->hasMany(Team::class, 'captain_id');
+    }
+
+    public function teamMemberships(): HasMany
+    {
+        return $this->hasMany(TeamMember::class);
+    }
+
+    public function createdTournaments(): HasMany
+    {
+        return $this->hasMany(Tournament::class, 'created_by');
     }
 }
