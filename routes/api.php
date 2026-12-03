@@ -8,9 +8,14 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\GuestRequestController;
 use App\Http\Controllers\Api\HallController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\SamadAuthenticationController;
+use App\Http\Controllers\Api\StaffUserReportController;
+use App\Http\Controllers\Api\TeamController;
+use App\Http\Controllers\Api\TeamInvitationController;
 use App\Http\Controllers\Api\TicketController;
+use App\Http\Controllers\Api\TournamentController;
 use App\Http\Middleware\EnsureActiveUser;
 use Illuminate\Support\Facades\Route;
 
@@ -42,10 +47,37 @@ Route::middleware(['auth:sanctum', EnsureActiveUser::class])->group(function ():
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
+    Route::patch('/profile', [ProfileController::class, 'update']);
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
+
     Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:notifications-poll');
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->middleware('throttle:notifications-poll');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->middleware('throttle:notifications-poll');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('throttle:notifications-poll');
 
     Route::get('/guest-requests', [GuestRequestController::class, 'index']);
+
+    Route::get('/tournaments', [TournamentController::class, 'index'])->middleware('throttle:tournaments');
+    Route::get('/tournaments/{tournament}', [TournamentController::class, 'show'])->middleware('throttle:tournaments');
+    Route::post('/tournaments/{tournament}/teams', [TeamController::class, 'store'])->middleware('throttle:team-actions');
+    Route::get('/my/teams', [TeamController::class, 'myTeams'])->middleware('throttle:tournaments');
+    Route::get('/my/team-invitations', [TeamController::class, 'invitations'])->middleware('throttle:tournaments');
+    Route::get('/teams/{team}', [TeamController::class, 'show'])->middleware('throttle:tournaments');
+    Route::patch('/teams/{team}', [TeamController::class, 'update'])->middleware('throttle:team-actions');
+    Route::post('/teams/{team}/submit', [TeamController::class, 'submit'])->middleware('throttle:team-actions');
+    Route::post('/teams/{team}/withdraw', [TeamController::class, 'withdraw'])->middleware('throttle:team-actions');
+    Route::post('/teams/{team}/members', [TeamController::class, 'addMember'])->middleware('throttle:team-actions');
+    Route::delete('/teams/{team}/members/{member}', [TeamController::class, 'removeMember'])->middleware('throttle:team-actions');
+    Route::post('/team-members/{member}/accept', [TeamInvitationController::class, 'accept'])->middleware('throttle:team-actions');
+    Route::post('/team-members/{member}/decline', [TeamInvitationController::class, 'decline'])->middleware('throttle:team-actions');
+
+    Route::middleware('can:user_reports.view')->group(function (): void {
+        Route::get('/staff/users', [StaffUserReportController::class, 'users'])->middleware('throttle:staff-user-reports');
+    });
+
+    // A student may read their own report history; staff access is checked in the controller.
+    Route::get('/staff/users/{user}', [StaffUserReportController::class, 'showUser'])->middleware('throttle:staff-user-reports');
+    Route::get('/staff/users/{user}/reports', [StaffUserReportController::class, 'reports'])->middleware('throttle:staff-user-reports');
 });

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\PermissionCatalog;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\MediaType;
 use Dedoc\Scramble\Support\Generator\OpenApi;
@@ -20,10 +21,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Register any application services.
      */
-    public function register(): void
-    {
-        //
-    }
+    public function register(): void {}
 
     /**
      * Bootstrap any application services.
@@ -31,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('viewApiDocs', fn (?User $user): bool => app()->environment('local') || ($user?->role === 'admin' && $user->status === 'active'));
+
+        Gate::before(fn (User $user, string $ability): ?bool => $user->hasRole(PermissionCatalog::SUPER_ADMIN) ? true : null);
 
         Scramble::afterOpenApiGenerated(function (OpenApi $openApi): void {
             $requestExamples = [
@@ -192,7 +192,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(300)->by($request->ip()),
         ]);
         RateLimiter::for('notifications-poll', fn (Request $request): Limit => Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        RateLimiter::for('staff-user-reports', fn (Request $request): Limit => Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('app-release-info', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip()));
         RateLimiter::for('app-download', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
+        RateLimiter::for('tournaments', fn (Request $request): Limit => Limit::perMinute(60)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        RateLimiter::for('team-actions', fn (Request $request): Limit => Limit::perMinute(30)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
     }
 }
