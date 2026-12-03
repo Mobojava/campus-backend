@@ -2931,6 +2931,349 @@
                 }
             }
         },
+        "/tournaments/{tournament}/matches": {
+            "get": {
+                "operationId": "tournamentMatch.index",
+                "summary": "\u0641\u0647\u0631\u0633\u062a \u0628\u0627\u0632\u06cc\u200c\u0647\u0627\u06cc \u06cc\u06a9 \u0645\u0633\u0627\u0628\u0642\u0647\u061b \u0641\u06cc\u0644\u062a\u0631\u0647\u0627\u06cc \u0627\u062e\u062a\u06cc\u0627\u0631\u06cc round (\u0634\u0645\u0627\u0631\u0647\u0654 \u062f\u0648\u0631) \u0648 team (\u0634\u0646\u0627\u0633\u0647\u0654 \u062a\u06cc\u0645)",
+                "tags": [
+                    "\u0645\u0633\u0627\u0628\u0642\u0627\u062a"
+                ],
+                "parameters": [
+                    {
+                        "name": "tournament",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tournament ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `TournamentMatchResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TournamentMatchResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "\u0645\u0646\u0628\u0639 \u0645\u0648\u0631\u062f\u0646\u0638\u0631 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f \u06cc\u0627 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc \u062a\u0639\u0644\u0642 \u0646\u062f\u0627\u0631\u062f."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u062f\u0633\u062a\u0631\u0633\u06cc \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/tournaments/{tournament}/standings": {
+            "get": {
+                "operationId": "tournamentMatch.standings",
+                "summary": "\u062c\u062f\u0648\u0644 \u0631\u062f\u0647\u200c\u0628\u0646\u062f\u06cc \u0645\u0633\u0627\u0628\u0642\u0627\u062a \u0644\u06cc\u06af\u061b \u0641\u0642\u0637 \u0628\u0627\u0632\u06cc\u200c\u0647\u0627\u06cc \u067e\u0627\u06cc\u0627\u0646\u200c\u06cc\u0627\u0641\u062a\u0647 \u0645\u062d\u0627\u0633\u0628\u0647 \u0645\u06cc\u200c\u0634\u0648\u0646\u062f",
+                "tags": [
+                    "\u0645\u0633\u0627\u0628\u0642\u0627\u062a"
+                ],
+                "parameters": [
+                    {
+                        "name": "tournament",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tournament ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "tournament_id": {
+                                            "type": "string"
+                                        },
+                                        "format": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "tournament_id",
+                                        "format"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "\u0645\u0646\u0628\u0639 \u0645\u0648\u0631\u062f\u0646\u0638\u0631 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f \u06cc\u0627 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc \u062a\u0639\u0644\u0642 \u0646\u062f\u0627\u0631\u062f."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u062f\u0633\u062a\u0631\u0633\u06cc \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/tournaments/{tournament}/bracket": {
+            "get": {
+                "operationId": "tournamentMatch.bracket",
+                "summary": "\u062c\u062f\u0648\u0644 \u062d\u0630\u0641\u06cc \u0645\u0633\u0627\u0628\u0642\u0627\u062a knockout \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u062f\u0648\u0631\u0647\u0627\u06cc \u0645\u0631\u062a\u0628",
+                "tags": [
+                    "\u0645\u0633\u0627\u0628\u0642\u0627\u062a"
+                ],
+                "parameters": [
+                    {
+                        "name": "tournament",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tournament ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "round": {
+                                                        "type": "integer"
+                                                    },
+                                                    "round_label": {
+                                                        "type": "string"
+                                                    },
+                                                    "matches": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    }
+                                                },
+                                                "required": [
+                                                    "round",
+                                                    "round_label",
+                                                    "matches"
+                                                ]
+                                            }
+                                        },
+                                        "tournament_id": {
+                                            "type": "string"
+                                        },
+                                        "format": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "tournament_id",
+                                        "format"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "\u0645\u0646\u0628\u0639 \u0645\u0648\u0631\u062f\u0646\u0638\u0631 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f \u06cc\u0627 \u0628\u0647 \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc \u062a\u0639\u0644\u0642 \u0646\u062f\u0627\u0631\u062f."
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u062f\u0633\u062a\u0631\u0633\u06cc \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
+        "/my/matches": {
+            "get": {
+                "operationId": "tournamentMatch.myMatches",
+                "summary": "\u0628\u0627\u0632\u06cc\u200c\u0647\u0627\u06cc \u062a\u06cc\u0645\u200c\u0647\u0627\u06cc \u06a9\u0627\u0631\u0628\u0631 \u062c\u0627\u0631\u06cc\u060c \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0646\u0632\u062f\u06cc\u06a9\u200c\u062a\u0631\u06cc\u0646 \u0632\u0645\u0627\u0646 \u0628\u0631\u06af\u0632\u0627\u0631\u06cc",
+                "tags": [
+                    "\u0645\u0633\u0627\u0628\u0642\u0627\u062a"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `TournamentMatchResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TournamentMatchResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "\u062a\u0648\u06a9\u0646 \u062f\u0633\u062a\u0631\u0633\u06cc \u0645\u0639\u062a\u0628\u0631 \u0646\u06cc\u0633\u062a \u06cc\u0627 \u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+                    },
+                    "403": {
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc \u06a9\u0627\u0631\u0628\u0631 \u0631\u062f \u0634\u062f\u0647 \u06cc\u0627 \u062d\u0633\u0627\u0628 \u0627\u0648 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."
+                    }
+                }
+            }
+        },
         "/tournaments/{tournament}/teams": {
             "post": {
                 "operationId": "team.store",
@@ -5754,6 +6097,135 @@
                 ],
                 "title": "TicketStoreRequest"
             },
+            "TournamentMatchResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "tournament_id": {
+                        "type": "string"
+                    },
+                    "tournament_name": {
+                        "type": "string"
+                    },
+                    "round": {
+                        "type": "string"
+                    },
+                    "round_label": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string"
+                    },
+                    "scheduled_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "const": "Asia/Tehran"
+                    },
+                    "venue": {
+                        "type": "string"
+                    },
+                    "hall": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "team_a": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "team_b": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "score_a": {
+                        "type": "string"
+                    },
+                    "score_b": {
+                        "type": "string"
+                    },
+                    "winner_team_id": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "next_match_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "tournament_id",
+                    "tournament_name",
+                    "round",
+                    "round_label",
+                    "status",
+                    "status_label",
+                    "scheduled_at",
+                    "timezone",
+                    "venue",
+                    "hall",
+                    "team_a",
+                    "team_b",
+                    "score_a",
+                    "score_b",
+                    "winner_team_id",
+                    "notes",
+                    "next_match_id"
+                ],
+                "title": "TournamentMatchResource"
+            },
             "TournamentResource": {
                 "type": "object",
                 "properties": {
@@ -5789,6 +6261,21 @@
                         ]
                     },
                     "description": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "format_label": {
+                        "type": "string"
+                    },
+                    "points_win": {
+                        "type": "string"
+                    },
+                    "points_draw": {
+                        "type": "string"
+                    },
+                    "points_loss": {
                         "type": "string"
                     },
                     "status": {
@@ -5875,6 +6362,11 @@
                     "gender",
                     "gender_label",
                     "description",
+                    "format",
+                    "format_label",
+                    "points_win",
+                    "points_draw",
+                    "points_loss",
                     "status",
                     "status_label",
                     "registration_status",

@@ -1,6 +1,6 @@
-# API مسابقات برای اپ اندروید — فاز الف (ثبت و تأیید تیم)
+# API مسابقات برای اپ اندروید — فاز الف و ب (ثبت تیم، برنامهٔ بازی‌ها، نتیجه و رده‌بندی)
 
-این سند قرارداد کامل فاز الف ماژول «مسابقات» را برای کلاینت اندروید توصیف می‌کند: مشاهدهٔ مسابقات، ساخت تیم، دعوت عضو، پذیرش/رد دعوت، ارسال به بررسی، ویرایش، انصراف و مشاهدهٔ وضعیت تأیید. پرداخت و آپلود مدرک در این فاز وجود ندارد.
+این سند قرارداد کامل فاز الف و ب ماژول «مسابقات» را برای کلاینت اندروید توصیف می‌کند: مشاهدهٔ مسابقات، ساخت تیم، دعوت عضو، پذیرش/رد دعوت، ارسال به بررسی، ویرایش، انصراف، مشاهدهٔ وضعیت تأیید، برنامهٔ بازی‌ها، نتایج و رده‌بندی. پرداخت و آپلود مدرک در این ماژول وجود ندارد. بخش «فاز ب» در انتهای سند آمده است.
 
 - پیشوند مسیرها: `/api`
 - احراز هویت: `Authorization: Bearer <TOKEN>` روی همهٔ مسیرها
@@ -46,6 +46,10 @@ TOKEN=eyJ0eXAiOiJKV1QiLCJhbGciOi...
 | DELETE | `/teams/{id}/members/{member}` | حذف عضو با دلیل |
 | POST | `/team-members/{member}/accept` | پذیرش دعوت |
 | POST | `/team-members/{member}/decline` | رد دعوت |
+| GET | `/tournaments/{id}/matches` | برنامهٔ بازی‌های مسابقه (فاز ب) |
+| GET | `/tournaments/{id}/standings` | جدول رده‌بندی لیگ (فاز ب) |
+| GET | `/tournaments/{id}/bracket` | جدول حذفی (فاز ب) |
+| GET | `/my/matches` | بازی‌های تیم‌های من، نزدیک‌ترین اول (فاز ب) |
 
 ### ۱) فهرست مسابقات
 
@@ -497,3 +501,240 @@ fun remainingUntil(closesAt: String, clock: ServerClock, deviceNow: Instant = In
 - حداقل/حداکثر اعضا شامل سرگروه است.
 - انصراف و پذیرش/رد دعوت فقط داخل بازهٔ ثبت‌نام مجاز است.
 - مدیر پنل می‌تواند بدون محدودیت مهلت، عضو اضافه یا نام تیم را اصلاح کند.
+
+---
+
+# فاز ب: برنامهٔ بازی‌ها، ثبت نتیجه و رده‌بندی
+
+همهٔ مسیرهای این فاز فقط‌خواندنی‌اند و برای دانشجوی احراز هویت‌شده در دسترس‌اند. مسابقه‌های `draft` با 404 پنهان می‌شوند و برنامه فقط از تیم‌های `approved` ساخته می‌شود. ثبت/ویرایش نتیجه و ساخت برنامه فقط در پنل مدیر انجام می‌شود.
+
+## Endpointهای فاز ب
+
+| متد | مسیر | توضیح |
+| --- | --- | --- |
+| GET | `/tournaments/{id}/matches` | فهرست بازی‌ها؛ فیلتر اختیاری `round` (شمارهٔ دور) و `team` (شناسهٔ تیم)؛ صفحه‌بندی ۵۰تایی |
+| GET | `/tournaments/{id}/standings` | رده‌بندی لیگ؛ فقط برای `format = league` |
+| GET | `/tournaments/{id}/bracket` | دورهای جدول حذفی؛ فقط برای `format = knockout` |
+| GET | `/my/matches` | بازی‌های تیم‌های من (سرگروه/عضو)، به ترتیب نزدیک‌ترین زمان |
+
+نمونهٔ فهرست بازی‌ها:
+
+```bash
+curl -s "$BASE/tournaments/7/matches?round=1&team=11" \
+  -H "Authorization: Bearer $TOKEN" -H "Accept: application/json"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": 51,
+      "tournament_id": 7,
+      "tournament_name": "فوتسال جام دانشجویی",
+      "round": 1,
+      "round_label": "دور 1",
+      "status": "scheduled",
+      "status_label": "برنامه‌ریزی‌شده",
+      "scheduled_at": "2026-12-10T18:30:00+03:30",
+      "timezone": "Asia/Tehran",
+      "venue": null,
+      "hall": { "id": 3, "name": "سالن مرکزی" },
+      "team_a": { "id": 11, "name": "شیرهای نیشابور" },
+      "team_b": { "id": 12, "name": "عقاب‌های شرق" },
+      "score_a": null,
+      "score_b": null,
+      "winner_team_id": null,
+      "notes": null,
+      "next_match_id": 60
+    }
+  ],
+  "links": { "first": "...", "last": "...", "prev": null, "next": null },
+  "meta": { "current_page": 1, "last_page": 1, "per_page": 50, "total": 1 }
+}
+```
+
+نمونهٔ رده‌بندی لیگ:
+
+```bash
+curl -s "$BASE/tournaments/7/standings" -H "Authorization: Bearer $TOKEN" -H "Accept: application/json"
+```
+
+```json
+{
+  "data": [
+    {
+      "rank": 1,
+      "team_id": 11,
+      "team_name": "شیرهای نیشابور",
+      "played": 3,
+      "won": 2,
+      "drawn": 1,
+      "lost": 0,
+      "scored": 5,
+      "conceded": 1,
+      "difference": 4,
+      "points": 7
+    }
+  ],
+  "tournament_id": 7,
+  "format": "league"
+}
+```
+
+- فقط بازی‌های `finished` با هر دو تیم و هر دو امتیاز در محاسبه می‌آیند.
+- ترتیب رده‌بندی: امتیاز، تفاضل، زده، سپس نام تیم (صعودی).
+- امتیازها از تنظیمات مسابقه می‌آید (`points_win` پیش‌فرض ۳، `points_draw` پیش‌فرض ۱، `points_loss` پیش‌فرض ۰).
+
+نمونهٔ جدول حذفی:
+
+```bash
+curl -s "$BASE/tournaments/8/bracket" -H "Authorization: Bearer $TOKEN" -H "Accept: application/json"
+```
+
+```json
+{
+  "data": [
+    {
+      "round": 1,
+      "round_label": "یک‌چهارم نهایی",
+      "matches": [
+        {
+          "id": 51,
+          "round": 1,
+          "round_label": "یک‌چهارم نهایی",
+          "status": "finished",
+          "team_a": { "id": 11, "name": "شیرهای نیشابور" },
+          "team_b": null,
+          "score_a": null,
+          "score_b": null,
+          "winner_team_id": 11,
+          "next_match_id": 55
+        }
+      ]
+    }
+  ],
+  "tournament_id": 8,
+  "format": "knockout"
+}
+```
+
+- بازی «استراحت» (bye) به‌صورت بازی `finished` با یک تیم `null`، `winner_team_id` مقداردار و بدون امتیاز ذخیره می‌شود؛ در UI «استراحت» نمایش دهید.
+- در حذفی، برنده به‌صورت خودکار در `next_match_id`/`next_slot` بازی بعد قرار می‌گیرد.
+
+نمونهٔ بازی‌های من:
+
+```bash
+curl -s "$BASE/my/matches" -H "Authorization: Bearer $TOKEN" -H "Accept: application/json"
+```
+
+ترتیب: نزدیک‌ترین زمان برگزاری (گذشته یا آینده) اول؛ بازی‌های بدون زمان در انتها. هر آیتم ساختار یکسان با فهرست بازی‌ها دارد.
+
+## برچسب‌های فارسی فاز ب
+
+### قالب مسابقه (`format`)
+
+| مقدار | برچسب |
+| --- | --- |
+| `league` | لیگ (همه با همه) |
+| `knockout` | حذفی (جدولی) |
+
+### وضعیت بازی (`status`)
+
+| مقدار | برچسب |
+| --- | --- |
+| `scheduled` | برنامه‌ریزی‌شده |
+| `in_progress` | در حال برگزاری |
+| `finished` | پایان‌یافته |
+| `postponed` | به تعویق افتاده |
+| `cancelled` | لغوشده |
+
+### نوع اعلان‌های فاز ب
+
+| مقدار | برچسب | داده |
+| --- | --- | --- |
+| `match_schedule_published` | انتشار برنامهٔ بازی‌ها | `tournament_id` |
+| `match_time_changed` | تغییر زمان بازی | `tournament_id`, `match_id` |
+| `match_result_recorded` | ثبت نتیجهٔ بازی | `tournament_id`, `match_id` |
+
+اعلان‌ها برای اعضای فعال و سرگروه تیم‌های درگیر ارسال می‌شود و شامل اطلاعات خصوصی نیست.
+
+## خطاهای فاز ب
+
+| وضعیت | معنا | نمونه پیام |
+| --- | --- | --- |
+| 422 | درخواست رده‌بندی برای مسابقهٔ حذفی | «رده‌بندی فقط برای مسابقات لیگ قابل محاسبه است.» |
+| 422 | درخواست جدول حذفی برای مسابقهٔ لیگ | «جدول حذفی فقط برای مسابقات حذفی قابل نمایش است.» |
+| 404 | مسابقهٔ پیش‌نویس یا ناموجود | — |
+| 401 | توکن نامعتبر | — |
+| 429 | محدودیت نرخ | `tournaments` ۶۰ درخواست در دقیقه |
+
+خطاهای ثبت نتیجه و ساخت برنامه فقط در پنل مدیر رخ می‌دهند: مساوی در حذفی، تیم غیرتأییدشده، بازی پایان‌یافته در حالت ویرایش زمان، و تغییر برنده وقتی بازی بعدی قبلاً نتیجه دارد.
+
+## مدل‌های Kotlin فاز ب
+
+```kotlin
+data class TeamRefDto(val id: Long, val name: String)
+
+data class HallRefDto(val id: Long, val name: String)
+
+data class TournamentMatchDto(
+    val id: Long,
+    val tournamentId: Long,
+    val tournamentName: String?,
+    val round: Int,
+    val roundLabel: String,
+    val status: String,
+    val statusLabel: String,
+    val scheduledAt: String?,
+    val timezone: String,
+    val venue: String?,
+    val hall: HallRefDto?,
+    val teamA: TeamRefDto?,
+    val teamB: TeamRefDto?,
+    val scoreA: Int?,
+    val scoreB: Int?,
+    val winnerTeamId: Long?,
+    val notes: String?,
+    val nextMatchId: Long?,
+)
+
+data class StandingRowDto(
+    val rank: Int,
+    val teamId: Long,
+    val teamName: String,
+    val played: Int,
+    val won: Int,
+    val drawn: Int,
+    val lost: Int,
+    val scored: Int,
+    val conceded: Int,
+    val difference: Int,
+    val points: Int,
+)
+
+data class BracketRoundDto(
+    val round: Int,
+    val roundLabel: String,
+    val matches: List<TournamentMatchDto>,
+)
+
+data class StandingsEnvelope(
+    val data: List<StandingRowDto>,
+    val tournamentId: Long,
+    val format: String,
+)
+
+data class BracketEnvelope(
+    val data: List<BracketRoundDto>,
+    val tournamentId: Long,
+    val format: String,
+)
+```
+
+`TournamentDto` فاز الف اکنون سه فیلد افزایشی هم دارد: `format`, `formatLabel`, `pointsWin`, `pointsDraw`, `pointsLoss`.
+
+## فرض‌های فاز ب
+
+- قرعه‌کشی «دستی» یعنی حفظ ترتیب ثبت تیم‌ها و امکان ویرایش تیم‌های دور نخست از پنل؛ قرعه‌کشی تصادفی با seed قابل تکرار بین پیش‌نمایش و ساخت است.
+- مسدودسازی خودکار سانس سالن هنگام تعارض با رزرو دانشجویی پیاده نشده است؛ فقط هشدار و پیشنهاد مسدودسازی دستی نمایش داده می‌شود.
+- بازی‌های استراحت در دور نخست حذفی بدون امتیاز و در وضعیت `finished` ذخیره می‌شوند و در اعلان نتیجه شمرده نمی‌شوند.
