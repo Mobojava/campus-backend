@@ -8,6 +8,14 @@ enum NotificationType: string
     case TicketClosed = 'ticket_closed';
     case GuestRequestUpdated = 'guest_request_updated';
     case Announcement = 'announcement';
+    case TeamInvitation = 'team_invitation';
+    case TeamMemberAccepted = 'team_member_accepted';
+    case TeamMemberDeclined = 'team_member_declined';
+    case TeamApproved = 'team_approved';
+    case TeamNeedsChanges = 'team_needs_changes';
+    case TeamRejected = 'team_rejected';
+    case TeamMemberRemoved = 'team_member_removed';
+    case TournamentRegistrationClosing = 'tournament_registration_closing';
 
     public function label(): string
     {
@@ -16,6 +24,14 @@ enum NotificationType: string
             self::TicketClosed => 'بسته شدن تیکت',
             self::GuestRequestUpdated => 'به‌روزرسانی درخواست میهمانی',
             self::Announcement => 'اطلاعیه',
+            self::TeamInvitation => 'دعوت به تیم مسابقه',
+            self::TeamMemberAccepted => 'پذیرش دعوت تیم',
+            self::TeamMemberDeclined => 'رد دعوت تیم',
+            self::TeamApproved => 'تأیید تیم',
+            self::TeamNeedsChanges => 'نیاز تیم به اصلاح',
+            self::TeamRejected => 'رد تیم',
+            self::TeamMemberRemoved => 'حذف از تیم',
+            self::TournamentRegistrationClosing => 'پایان مهلت ثبت‌نام مسابقه',
         };
     }
 }
