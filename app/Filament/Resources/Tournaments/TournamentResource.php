@@ -4,11 +4,13 @@ namespace App\Filament\Resources\Tournaments;
 
 use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Tournaments\Pages\ManageTournaments;
+use App\Filament\Resources\Tournaments\Pages\TournamentMatches;
 use App\Filament\Support\HelpActions;
 use App\Filament\Support\JalaliFields;
 use App\Models\Tournament;
 use App\Support\JalaliDate;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Hidden;
@@ -84,6 +86,30 @@ class TournamentResource extends BaseResource
                         $fail('وضعیت «ثبت‌نام باز» فقط وقتی معتبر است که زمان جاری داخل بازهٔ ثبت‌نام باشد.');
                     }
                 }),
+            Select::make('format')
+                ->label('قالب مسابقه')
+                ->options(Tournament::formatOptions())
+                ->default(Tournament::FORMAT_LEAGUE)
+                ->required()
+                ->helperText('پس از ساخت برنامه از تب «بازی‌ها» قابل تغییر است.'),
+            TextInput::make('points_win')
+                ->label('امتیاز برد')
+                ->numeric()
+                ->minValue(0)
+                ->default(3)
+                ->required(),
+            TextInput::make('points_draw')
+                ->label('امتیاز مساوی')
+                ->numeric()
+                ->minValue(0)
+                ->default(1)
+                ->required(),
+            TextInput::make('points_loss')
+                ->label('امتیاز باخت')
+                ->numeric()
+                ->minValue(0)
+                ->default(0)
+                ->required(),
             JalaliFields::dateTime('registration_opens_at', 'شروع ثبت‌نام (شمسی)', required: true),
             JalaliFields::dateTime('registration_closes_at', 'پایان ثبت‌نام (شمسی)', required: true)
                 ->rule(JalaliFields::after('registration_opens_at', 'زمان پایان ثبت‌نام باید بعد از شروع آن باشد.')),
@@ -141,6 +167,11 @@ class TournamentResource extends BaseResource
                         Tournament::STATUS_CANCELLED => 'danger',
                         default => 'warning',
                     }),
+                TextColumn::make('format')
+                    ->label('قالب')
+                    ->formatStateUsing(fn (string $state): string => Tournament::formatLabel($state))
+                    ->badge()
+                    ->toggleable(),
                 TextColumn::make('registration_status')
                     ->label('وضعیت ثبت‌نام')
                     ->state(fn (Tournament $record): string => $record->registrationStatus())
@@ -156,6 +187,10 @@ class TournamentResource extends BaseResource
                 TextColumn::make('teams_count')->label('تعداد تیم')->counts('teams'),
             ])
             ->recordActions([
+                Action::make('matches')
+                    ->label('بازی‌ها')
+                    ->icon(Heroicon::OutlinedCalendarDays)
+                    ->url(fn (Tournament $record): string => static::getUrl('matches', ['record' => $record])),
                 EditAction::make()->extraModalFooterActions([
                     HelpActions::make('راهنمای مسابقات', 'filament.help.tournaments', 'editHelp'),
                 ]),
@@ -166,6 +201,9 @@ class TournamentResource extends BaseResource
 
     public static function getPages(): array
     {
-        return ['index' => ManageTournaments::route('/')];
+        return [
+            'index' => ManageTournaments::route('/'),
+            'matches' => TournamentMatches::route('/{record}/matches'),
+        ];
     }
 }
