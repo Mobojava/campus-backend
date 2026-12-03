@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\TeamInvitationController;
 use App\Http\Controllers\Api\TicketController;
 use App\Http\Controllers\Api\TournamentController;
+use App\Http\Controllers\Api\TournamentMatchController;
 use App\Http\Middleware\EnsureActiveUser;
 use Illuminate\Support\Facades\Route;
 
@@ -61,6 +62,10 @@ Route::middleware(['auth:sanctum', EnsureActiveUser::class])->group(function ():
 
     Route::get('/tournaments', [TournamentController::class, 'index'])->middleware('throttle:tournaments');
     Route::get('/tournaments/{tournament}', [TournamentController::class, 'show'])->middleware('throttle:tournaments');
+    Route::get('/tournaments/{tournament}/matches', [TournamentMatchController::class, 'index'])->middleware('throttle:tournaments');
+    Route::get('/tournaments/{tournament}/standings', [TournamentMatchController::class, 'standings'])->middleware('throttle:tournaments');
+    Route::get('/tournaments/{tournament}/bracket', [TournamentMatchController::class, 'bracket'])->middleware('throttle:tournaments');
+    Route::get('/my/matches', [TournamentMatchController::class, 'myMatches'])->middleware('throttle:tournaments');
     Route::post('/tournaments/{tournament}/teams', [TeamController::class, 'store'])->middleware('throttle:team-actions');
     Route::get('/my/teams', [TeamController::class, 'myTeams'])->middleware('throttle:tournaments');
     Route::get('/my/team-invitations', [TeamController::class, 'invitations'])->middleware('throttle:tournaments');
