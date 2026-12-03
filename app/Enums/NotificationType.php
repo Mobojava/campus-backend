@@ -16,6 +16,9 @@ enum NotificationType: string
     case TeamRejected = 'team_rejected';
     case TeamMemberRemoved = 'team_member_removed';
     case TournamentRegistrationClosing = 'tournament_registration_closing';
+    case MatchSchedulePublished = 'match_schedule_published';
+    case MatchTimeChanged = 'match_time_changed';
+    case MatchResultRecorded = 'match_result_recorded';
 
     public function label(): string
     {
@@ -32,6 +35,9 @@ enum NotificationType: string
             self::TeamRejected => 'رد تیم',
             self::TeamMemberRemoved => 'حذف از تیم',
             self::TournamentRegistrationClosing => 'پایان مهلت ثبت‌نام مسابقه',
+            self::MatchSchedulePublished => 'انتشار برنامهٔ بازی‌ها',
+            self::MatchTimeChanged => 'تغییر زمان بازی',
+            self::MatchResultRecorded => 'ثبت نتیجهٔ بازی',
         };
     }
 }

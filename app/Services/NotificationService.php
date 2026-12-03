@@ -10,7 +10,9 @@ use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\Ticket;
 use App\Models\Tournament;
+use App\Models\TournamentMatch;
 use App\Models\User;
+use App\Support\JalaliDate;
 
 class NotificationService
 {
@@ -195,6 +197,93 @@ class NotificationService
             'مهلت ثبت‌نام مسابقهٔ «'.$tournament->name.'» تا ۲۴ ساعت آینده پایان می‌یابد.',
             ['tournament_id' => $tournament->id],
         );
+    }
+
+    public function notifyMatchSchedulePublished(Tournament $tournament): void
+    {
+        $teamIds = $tournament->teams()
+            ->where('status', Team::STATUS_APPROVED)
+            ->pluck('id')
+            ->all();
+
+        $this->notifyTeamUsers(
+            $teamIds,
+            NotificationType::MatchSchedulePublished,
+            'انتشار برنامهٔ بازی‌ها',
+            'برنامهٔ بازی‌های مسابقهٔ «'.$tournament->name.'» منتشر شد. برای مشاهدهٔ زمان و مکان بازی‌ها به برنامه مراجعه کنید.',
+            ['tournament_id' => $tournament->id],
+        );
+    }
+
+    public function notifyMatchTimeChanged(TournamentMatch $match): void
+    {
+        $match->loadMissing(['tournament', 'teamA', 'teamB']);
+
+        $teamsLabel = $this->matchTeamsLabel($match);
+        $when = JalaliDate::formatInTimezone($match->scheduled_at, Tournament::TIMEZONE) ?? 'زمان جدید';
+
+        $this->notifyTeamUsers(
+            [$match->team_a_id, $match->team_b_id],
+            NotificationType::MatchTimeChanged,
+            'تغییر زمان بازی',
+            'زمان بازی '.$teamsLabel.' در مسابقهٔ «'.$match->tournament->name.'» تغییر کرد: '.$when,
+            ['tournament_id' => $match->tournament_id, 'match_id' => $match->id],
+        );
+    }
+
+    public function notifyMatchResultRecorded(TournamentMatch $match): void
+    {
+        $match->loadMissing(['tournament', 'teamA', 'teamB']);
+
+        $this->notifyTeamUsers(
+            [$match->team_a_id, $match->team_b_id],
+            NotificationType::MatchResultRecorded,
+            'ثبت نتیجهٔ بازی',
+            'نتیجهٔ بازی '.$this->matchTeamsLabel($match).' در مسابقهٔ «'.$match->tournament->name.'» ثبت شد: '
+                .$match->score_a.' تا '.$match->score_b,
+            ['tournament_id' => $match->tournament_id, 'match_id' => $match->id],
+        );
+    }
+
+    /**
+     * @param  array<int, int|null>  $teamIds
+     */
+    private function notifyTeamUsers(array $teamIds, NotificationType $type, string $title, string $body, array $data = []): void
+    {
+        $teamIds = array_values(array_unique(array_filter($teamIds)));
+
+        if ($teamIds === []) {
+            return;
+        }
+
+        $memberIds = TeamMember::query()
+            ->whereIn('team_id', $teamIds)
+            ->where('status', TeamMember::STATUS_ACTIVE)
+            ->where('is_active', true)
+            ->pluck('user_id');
+
+        $captainIds = Team::query()
+            ->whereIn('id', $teamIds)
+            ->whereNotNull('captain_id')
+            ->pluck('captain_id');
+
+        $userIds = $memberIds->merge($captainIds)->filter()->unique()->values();
+
+        if ($userIds->isEmpty()) {
+            return;
+        }
+
+        foreach (User::query()->whereIn('id', $userIds)->get() as $user) {
+            $this->send($user, $type, $title, $body, $data);
+        }
+    }
+
+    private function matchTeamsLabel(TournamentMatch $match): string
+    {
+        $teamA = $match->teamA?->name ?? 'تیم الف';
+        $teamB = $match->teamB?->name ?? 'تیم ب';
+
+        return '«'.$teamA.'» و «'.$teamB.'»';
     }
 
     private function notifyTeamCaptain(Team $team, NotificationType $type, string $title, string $body): void

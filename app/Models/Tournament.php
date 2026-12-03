@@ -36,10 +36,15 @@ class Tournament extends Model
 
     public const REGISTRATION_CLOSED = 'closed';
 
+    public const FORMAT_LEAGUE = 'league';
+
+    public const FORMAT_KNOCKOUT = 'knockout';
+
     public const TIMEZONE = 'Asia/Tehran';
 
     protected $fillable = [
-        'name', 'sport_id', 'description', 'gender', 'registration_opens_at', 'registration_closes_at',
+        'name', 'sport_id', 'description', 'gender', 'format', 'points_win', 'points_draw', 'points_loss',
+        'registration_opens_at', 'registration_closes_at',
         'starts_at', 'ends_at', 'min_members', 'max_members', 'max_teams', 'rules', 'status', 'created_by',
     ];
 
@@ -53,6 +58,9 @@ class Tournament extends Model
             'min_members' => 'integer',
             'max_members' => 'integer',
             'max_teams' => 'integer',
+            'points_win' => 'integer',
+            'points_draw' => 'integer',
+            'points_loss' => 'integer',
         ];
     }
 
@@ -69,6 +77,11 @@ class Tournament extends Model
     public function teams(): HasMany
     {
         return $this->hasMany(Team::class);
+    }
+
+    public function matches(): HasMany
+    {
+        return $this->hasMany(TournamentMatch::class);
     }
 
     public function registrationStatus(): string
@@ -98,6 +111,25 @@ class Tournament extends Model
     public static function genderLabel(string $gender): string
     {
         return $gender === self::GENDER_FEMALE ? 'بانوان' : 'آقایان';
+    }
+
+    public static function formatLabel(string $format): string
+    {
+        return [
+            self::FORMAT_LEAGUE => 'لیگ (همه با همه)',
+            self::FORMAT_KNOCKOUT => 'حذفی (جدولی)',
+        ][$format] ?? $format;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function formatOptions(): array
+    {
+        return [
+            self::FORMAT_LEAGUE => self::formatLabel(self::FORMAT_LEAGUE),
+            self::FORMAT_KNOCKOUT => self::formatLabel(self::FORMAT_KNOCKOUT),
+        ];
     }
 
     public static function statusLabel(string $status): string

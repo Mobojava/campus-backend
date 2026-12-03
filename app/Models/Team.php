@@ -74,6 +74,16 @@ class Team extends Model
         return $this->hasMany(TeamEvent::class)->orderBy('created_at')->orderBy('id');
     }
 
+    public function matchesAsTeamA(): HasMany
+    {
+        return $this->hasMany(TournamentMatch::class, 'team_a_id');
+    }
+
+    public function matchesAsTeamB(): HasMany
+    {
+        return $this->hasMany(TournamentMatch::class, 'team_b_id');
+    }
+
     public function activeMembersCount(): int
     {
         return $this->members()->where('status', TeamMember::STATUS_ACTIVE)->count();

@@ -24,6 +24,10 @@ class TournamentFactory extends Factory
             'sport_id' => Sport::factory(),
             'description' => fake()->optional()->sentence(),
             'gender' => Tournament::GENDER_MALE,
+            'format' => Tournament::FORMAT_LEAGUE,
+            'points_win' => 3,
+            'points_draw' => 1,
+            'points_loss' => 0,
             'registration_opens_at' => Carbon::now(Tournament::TIMEZONE)->subDay(),
             'registration_closes_at' => Carbon::now(Tournament::TIMEZONE)->addDays(7),
             'starts_at' => $starts,
@@ -54,5 +58,10 @@ class TournamentFactory extends Factory
     public function female(): static
     {
         return $this->state(fn (): array => ['gender' => Tournament::GENDER_FEMALE]);
+    }
+
+    public function knockout(): static
+    {
+        return $this->state(fn (): array => ['format' => Tournament::FORMAT_KNOCKOUT]);
     }
 }
