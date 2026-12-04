@@ -19,6 +19,7 @@ enum NotificationType: string
     case MatchSchedulePublished = 'match_schedule_published';
     case MatchTimeChanged = 'match_time_changed';
     case MatchResultRecorded = 'match_result_recorded';
+    case PasswordChanged = 'password_changed';
 
     public function label(): string
     {
@@ -38,6 +39,7 @@ enum NotificationType: string
             self::MatchSchedulePublished => 'انتشار برنامهٔ بازی‌ها',
             self::MatchTimeChanged => 'تغییر زمان بازی',
             self::MatchResultRecorded => 'ثبت نتیجهٔ بازی',
+            self::PasswordChanged => 'تغییر گذرواژه',
         };
     }
 }

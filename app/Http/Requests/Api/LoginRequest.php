@@ -9,9 +9,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
@@ -19,20 +16,21 @@ class LoginRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (is_string($this->input('national_id'))) {
-            $this->merge(['national_id' => PersianDigits::toEnglish($this->input('national_id'))]);
+        foreach (['national_id', 'student_number'] as $field) {
+            if (is_string($this->input($field))) {
+                $this->merge([$field => PersianDigits::toEnglish($this->input($field))]);
+            }
         }
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'national_id' => ['required', 'string', 'size:10'],
+            'student_number' => ['required', 'string', 'max:20'],
+            'national_id' => ['required', 'string', 'size:10', 'regex:/\A[0-9]{10}\z/'],
             'password' => ['required', 'string'],
             'captcha_key' => ['required', 'string', 'max:64'],
             'captcha_answer' => ['required', 'string', 'max:10', new CaptchaVerifier((string) $this->input('captcha_key'))],
@@ -41,6 +39,12 @@ class LoginRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['national_id.size' => 'کد ملی باید ۱۰ رقم باشد.'];
+        return [
+            'student_number.required' => 'شمارهٔ دانشجویی الزامی است.',
+            'national_id.required' => 'کد ملی الزامی است.',
+            'national_id.size' => 'کد ملی باید ۱۰ رقم باشد.',
+            'national_id.regex' => 'کد ملی باید فقط شامل رقم باشد.',
+            'password.required' => 'گذرواژه الزامی است.',
+        ];
     }
 }

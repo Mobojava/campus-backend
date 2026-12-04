@@ -18,12 +18,16 @@ use App\Http\Controllers\Api\TicketController;
 use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\TournamentMatchController;
 use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\EnsurePasswordChanged;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/captcha', CaptchaController::class)->middleware('throttle:captcha');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+Route::get('/auth/methods', [AuthController::class, 'methods'])->middleware('throttle:60,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login-ip');
-Route::post('/auth/samad', SamadAuthenticationController::class)->middleware('throttle:samad-auth');
+if (config('services.samad.enabled')) {
+    Route::post('/auth/samad', SamadAuthenticationController::class)->middleware('throttle:samad-auth');
+}
 Route::get('/halls', [HallController::class, 'index']);
 Route::get('/halls/{hall}/slots', [HallController::class, 'slots']);
 Route::get('/halls/{hall}/availability', [HallController::class, 'availability'])->middleware('auth:sanctum');
@@ -44,8 +48,10 @@ Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->middleware('
 Route::post('/tickets/{ticket}/replies', [TicketController::class, 'reply'])->middleware('throttle:ticket-access');
 Route::post('/tickets/{ticket}/close', [TicketController::class, 'close'])->middleware('throttle:ticket-access');
 
-Route::middleware(['auth:sanctum', EnsureActiveUser::class])->group(function (): void {
+Route::middleware(['auth:sanctum', EnsureActiveUser::class, EnsurePasswordChanged::class])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
+    Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
     Route::get('/me', [AuthController::class, 'me']);
 
     Route::get('/profile', [ProfileController::class, 'show']);
