@@ -3,16 +3,20 @@
 namespace App\Models;
 
 use App\Enums\NotificationType;
+use App\Support\NotificationSettings;
 use Database\Factories\NotificationFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notification extends Model
 {
     /** @use HasFactory<NotificationFactory> */
     use HasFactory;
+
+    use Prunable;
 
     public const UPDATED_AT = null;
 
@@ -35,5 +39,18 @@ class Notification extends Model
     public function scopeUnread(Builder $query): Builder
     {
         return $query->whereNull('read_at');
+    }
+
+    public function prunable(): Builder
+    {
+        $days = NotificationSettings::retentionDays();
+
+        if ($days === 0) {
+            return static::query()->whereRaw('1 = 0');
+        }
+
+        return static::query()
+            ->unread()
+            ->where('created_at', '<', now()->subDays($days));
     }
 }

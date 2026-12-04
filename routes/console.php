@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('tournaments:remind-registration-closing')->hourly();
+Schedule::command('model:prune')->daily();

@@ -1,0 +1,93 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Notification;
+use App\Models\Setting;
+use App\Models\User;
+use App\Services\AnnouncementService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class NotificationRetentionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_backlog_delivers_only_announcements_inside_the_retention_window(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $announcements = app(AnnouncementService::class);
+
+        $announcements->send($admin, 'اطلاعیهٔ قدیمی', 'متن قدیمی.', 'all')
+            ->forceFill(['created_at' => now()->subDays(60)])
+            ->save();
+
+        $recent = $announcements->send($admin, 'اطلاعیهٔ تازه', 'متن تازه.', 'all');
+
+        $student = User::factory()->create();
+
+        $this->assertSame(1, $announcements->deliverBacklogTo($student));
+        $this->assertSame(
+            [$recent->id],
+            $student->notifications()->get()
+                ->map(fn (Notification $notification): int => $notification->data['announcement_id'])
+                ->all(),
+        );
+    }
+
+    public function test_backlog_stays_capped_to_thirty_days_when_pruning_is_disabled(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $announcements = app(AnnouncementService::class);
+        $this->setRetentionDays('0');
+
+        $announcements->send($admin, 'اطلاعیهٔ قدیمی', 'متن قدیمی.', 'all')
+            ->forceFill(['created_at' => now()->subDays(60)])
+            ->save();
+
+        $announcements->send($admin, 'اطلاعیهٔ تازه', 'متن تازه.', 'all');
+
+        $student = User::factory()->create();
+
+        $this->assertSame(1, $announcements->deliverBacklogTo($student));
+        $this->assertSame('اطلاعیهٔ تازه', $student->notifications()->sole()->title);
+    }
+
+    public function test_pruning_deletes_only_old_unread_notifications(): void
+    {
+        $user = User::factory()->create();
+
+        $oldUnread = Notification::factory()->for($user)->create();
+        $oldUnread->forceFill(['created_at' => now()->subDays(40)])->save();
+
+        $oldRead = Notification::factory()->read()->for($user)->create();
+        $oldRead->forceFill(['created_at' => now()->subDays(40)])->save();
+
+        $recentUnread = Notification::factory()->for($user)->create();
+
+        $this->assertSame(1, (new Notification)->pruneAll());
+
+        $this->assertModelMissing($oldUnread);
+        $this->assertModelExists($oldRead);
+        $this->assertModelExists($recentUnread);
+    }
+
+    public function test_pruning_is_disabled_when_retention_is_zero(): void
+    {
+        $this->setRetentionDays('0');
+
+        $oldUnread = Notification::factory()->for(User::factory())->create();
+        $oldUnread->forceFill(['created_at' => now()->subDays(90)])->save();
+
+        $this->assertSame(0, (new Notification)->pruneAll());
+        $this->assertModelExists($oldUnread);
+    }
+
+    private function setRetentionDays(string $days): void
+    {
+        Setting::query()->updateOrCreate(
+            ['key' => 'notification_retention_days'],
+            ['value' => $days],
+        );
+    }
+}

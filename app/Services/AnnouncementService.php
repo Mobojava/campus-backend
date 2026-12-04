@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Enums\NotificationType;
 use App\Models\Announcement;
+use App\Models\Notification;
 use App\Models\User;
+use App\Support\NotificationSettings;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -56,5 +58,47 @@ class AnnouncementService
 
             return $announcement;
         });
+    }
+
+    /**
+     * Deliver recent all-audience announcements the student has not received yet.
+     *
+     * @return int Number of backlog notifications created.
+     */
+    public function deliverBacklogTo(User $user): int
+    {
+        if ($user->role !== 'student' || $user->status !== 'active') {
+            return 0;
+        }
+
+        $deliveredAnnouncementIds = Notification::query()
+            ->where('user_id', $user->id)
+            ->where('type', NotificationType::Announcement->value)
+            ->pluck('data')
+            ->pluck('announcement_id')
+            ->filter()
+            ->all();
+
+        $announcements = Announcement::query()
+            ->where('audience', 'all')
+            ->where('created_at', '>=', now()->subDays(NotificationSettings::backlogDays()))
+            ->when(
+                $deliveredAnnouncementIds !== [],
+                fn ($query) => $query->whereNotIn('id', $deliveredAnnouncementIds),
+            )
+            ->orderBy('id')
+            ->get(['id', 'title', 'body']);
+
+        foreach ($announcements as $announcement) {
+            $this->notifications->send(
+                $user,
+                NotificationType::Announcement,
+                $announcement->title,
+                $announcement->body,
+                ['announcement_id' => $announcement->id],
+            );
+        }
+
+        return $announcements->count();
     }
 }

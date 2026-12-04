@@ -28,6 +28,7 @@ class SettingResource extends BaseResource
         'initial_password_mode',
         'initial_password_ttl_days',
         'registration_open',
+        'notification_retention_days',
     ];
 
     protected static ?string $model = Setting::class;
@@ -86,6 +87,13 @@ class SettingResource extends BaseResource
                     ->required()
                     ->visible(fn (?Setting $record): bool => $record?->key === 'registration_open')
                     ->helperText('با بسته بودن، درخواست ثبت‌نام از برنامهٔ دانشجو رد می‌شود.'),
+                TextInput::make('value')
+                    ->label('نگهداری اعلان (روز)')
+                    ->numeric()
+                    ->minValue(0)
+                    ->required()
+                    ->visible(fn (?Setting $record): bool => $record?->key === 'notification_retention_days')
+                    ->helperText('اعلان‌های خوانده‌نشدهٔ قدیمی‌تر از این مدت روزانه حذف می‌شوند. صفر یعنی حذف خودکار خاموش است.'),
             ]);
     }
 
@@ -147,6 +155,7 @@ class SettingResource extends BaseResource
             'initial_password_mode' => 'حالت رمز اولیهٔ دانشجو',
             'initial_password_ttl_days' => 'مهلت اعتبار رمز اولیه (روز)',
             'registration_open' => 'ثبت‌نام آزاد دانشجو',
+            'notification_retention_days' => 'نگهداری اعلان‌های خوانده‌نشده (روز)',
         ][$key] ?? 'تنظیم سفارشی';
     }
 
@@ -165,6 +174,7 @@ class SettingResource extends BaseResource
             'initial_password_mode' => 'حالت رمز اولیهٔ دانشجو',
             'initial_password_ttl_days' => 'مهلت اعتبار رمز اولیه (روز)',
             'registration_open' => 'ثبت‌نام آزاد دانشجو',
+            'notification_retention_days' => 'نگهداری اعلان‌های خوانده‌نشده (روز)',
         ])[$label] ?? $label;
     }
 }
