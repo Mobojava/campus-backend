@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginRequest;
-use App\Http\Requests\Api\RegisterRequest;
 use App\Http\Resources\Api\UserResource;
-use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Support\PersianDigits;
+use Dedoc\Scramble\Attributes\ExcludeRouteFromDocs;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,22 +17,13 @@ use Illuminate\Support\Facades\RateLimiter;
 #[Group('احراز هویت و کپچا', weight: 1)]
 class AuthController extends Controller
 {
-    /** ثبت درخواست ایجاد حساب کاربری با وضعیت اولیهٔ در انتظار تأیید. */
-    public function register(RegisterRequest $request, ActivityLogger $activityLogger): JsonResponse
+    #[ExcludeRouteFromDocs]
+    public function register(): JsonResponse
     {
-        $user = User::create([
-            ...$request->safe()->except(['captcha_key', 'captcha_answer']),
-            'gender' => $request->input('gender', 'male'),
-            'status' => 'pending',
-            'role' => 'student',
-        ]);
-
-        $activityLogger->log('register', $user, [], $user->id);
-
         return response()->json([
-            'message' => 'درخواست ثبت‌نام شما ارسال شد و پس از تأیید فعال می‌شود.',
-            'data' => new UserResource($user),
-        ], 201);
+            'message' => 'ثبت‌نام آزاد نیست؛ ادمین حساب را می‌سازد.',
+            'code' => 'registration_closed',
+        ], 403);
     }
 
     /** ورود با کد ملی و گذرواژه و دریافت توکن دسترسی. */
