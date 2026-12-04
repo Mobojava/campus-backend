@@ -25,6 +25,8 @@ class CategoryResource extends BaseResource
 {
     protected static ?string $model = Category::class;
 
+    protected static ?string $permissionPrefix = 'categories';
+
     protected static string $modelLabelCode = '062F0633062A06470020200C06280646062F06CC';
 
     protected static string $pluralModelLabelCode = '062F0633062A06470020200C06280646062F06CC';
@@ -36,19 +38,22 @@ class CategoryResource extends BaseResource
         return $schema
             ->components([
                 Select::make('parent_id')
-                    ->label('ط¯ط³طھظ‡ظ” ظ…ط§ط¯ط±')
+                    ->label('دستهٔ مادر')
                     ->relationship('parent', 'name'),
                 TextInput::make('name')
-                    ->label('ظ†ط§ظ… ط¯ط³طھظ‡')
+                    ->label('نام دسته')
                     ->required(),
                 TextInput::make('sort_order')
-                    ->label('طھط±طھغŒط¨ ظ†ظ…ط§غŒط´')
+                    ->label('ترتیب نمایش')
                     ->required()
                     ->numeric()
                     ->default(0),
                 Toggle::make('is_active')
-                    ->label('ظپط¹ط§ظ„')
+                    ->label('فعال')
                     ->required(),
+                Toggle::make('requires_samad')
+                    ->label('فقط با ورود سماد')
+                    ->helperText('دسته‌های فرزند این محدودیت را به ارث می‌برند؛ کاربران ورود مستقیم این دسته را نمی‌بینند و نمی‌توانند در آن تیکت ثبت کنند.'),
             ]);
     }
 
@@ -57,32 +62,33 @@ class CategoryResource extends BaseResource
         return $table
             ->columns([
                 TextColumn::make('parent.name')
-                    ->label('ط¯ط³طھظ‡ظ” ظ…ط§ط¯ط±')
+                    ->label('دستهٔ مادر')
                     ->searchable(),
                 TextColumn::make('name')
-                    ->label('ظ†ط§ظ… ط¯ط³طھظ‡')
+                    ->label('نام دسته')
                     ->searchable(),
                 TextColumn::make('sort_order')
-                    ->label('طھط±طھغŒط¨ ظ†ظ…ط§غŒط´')
+                    ->label('ترتیب نمایش')
                     ->numeric()
                     ->sortable(),
                 IconColumn::make('is_active')
-                    ->label('ظˆط¶ط¹غŒطھ')
+                    ->label('وضعیت')
+                    ->boolean(),
+                IconColumn::make('requires_samad')
+                    ->label('فقط سماد')
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->label('ط²ظ…ط§ظ† ط«ط¨طھ')
+                    ->label('زمان ثبت')
                     ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->label('ط²ظ…ط§ظ† ظˆغŒط±ط§غŒط´')
+                    ->label('زمان ویرایش')
                     ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->recordActions([
                 EditAction::make()->extraModalFooterActions([HelpActions::make('راهنمای دسته‌بندی‌ها', 'filament.help.categories', 'editHelp')]),
                 DeleteAction::make(),

@@ -3,29 +3,29 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\TicketIdentityRequest;
 use App\Http\Requests\Api\TicketIndexRequest;
 use App\Http\Requests\Api\TicketReplyStoreRequest;
 use App\Http\Requests\Api\TicketStoreRequest;
 use App\Http\Resources\Api\TicketReplyResource;
 use App\Http\Resources\Api\TicketResource;
+use App\Models\Category;
 use App\Models\Ticket;
-use App\Models\TicketReply;
+use App\Models\User;
 use App\Services\ActivityLogger;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 
-#[Group('تیکت‌ها', weight: 3)]
+#[Group('تیکت‌ها', description: 'ثبت و پیگیری تیکت بدون توکن؛ برای شناسایی مالک، کدملی و شمارهٔ دانشجویی ارسال می‌شود.', weight: 3)]
 class TicketController extends Controller
 {
-    /** فهرست تیکت‌های کاربر با فیلتر و صفحه‌بندی. */
+    /** فهرست تیکت‌های دانشجو با کدملی و شمارهٔ دانشجویی و فیلترهای اختیاری. */
     public function index(TicketIndexRequest $request): AnonymousResourceCollection
     {
-        $this->authorize('viewAny', Ticket::class);
-
-        $query = $request->user()->tickets()->with('category');
+        $user = $this->resolveStudent($request);
+        $query = $user->tickets()->with('category');
         $filters = $request->validated();
 
         foreach (['category_id', 'type', 'status'] as $filter) {
@@ -45,13 +45,29 @@ class TicketController extends Controller
         return TicketResource::collection($query->latest()->paginate(15));
     }
 
-    /** ثبت تیکت تازه با حداکثر پنج تصویر پیوست. */
+    /** ثبت تیکت برای دانشجوی فعال؛ این مسیر توکن نمی‌خواهد. */
     public function store(TicketStoreRequest $request, ActivityLogger $activityLogger): JsonResponse
     {
-        $ticket = DB::transaction(function () use ($request): Ticket {
+        $user = User::query()
+            ->where('national_id', $request->validated('national_id'))
+            ->where('student_number', $request->validated('student_number'))
+            ->where('role', 'student')
+            ->where('status', 'active')
+            ->firstOrFail();
+
+        $category = Category::query()->findOrFail($request->validated('category_id'));
+
+        if ($category->effectiveRequiresSamad() && ! $user->samadLinked()) {
+            return response()->json([
+                'message' => 'این بخش فقط برای ورود از طریق سماد فعال است.',
+                'code' => 'samad_required',
+            ], 403);
+        }
+
+        $ticket = DB::transaction(function () use ($request, $user): Ticket {
             $ticket = Ticket::create([
-                ...$request->safe()->except('attachments'),
-                'user_id' => $request->user()->id,
+                ...$request->safe()->except(['attachments', 'national_id', 'student_number']),
+                'user_id' => $user->id,
                 'status' => 'open',
             ]);
 
@@ -68,53 +84,63 @@ class TicketController extends Controller
             return $ticket;
         });
 
-        $activityLogger->log('ticket.created', $ticket);
+        $activityLogger->log('ticket.created', $ticket, userId: $user->id);
 
         return response()->json(['data' => new TicketResource($ticket->load(['category', 'attachments']))], 201);
     }
 
-    /** نمایش تیکت متعلق به کاربر جاری. */
-    public function show(Request $request, Ticket $ticket): TicketResource
+    /** دریافت جزئیات و گفت‌وگوی تیکت متعلق به دانشجو. */
+    public function show(TicketIdentityRequest $request, Ticket $ticket): TicketResource
     {
-        $this->authorize('view', $ticket);
+        $user = $this->resolveStudent($request);
+        abort_unless($ticket->user_id === $user->id, 404);
 
         return new TicketResource($ticket->load(['category', 'attachments', 'replies.user']));
     }
 
-    /** ثبت پاسخ در تیکت باز. */
+    /** افزودن پیام به گفت‌وگوی تیکت متعلق به دانشجو. */
     public function reply(TicketReplyStoreRequest $request, Ticket $ticket, ActivityLogger $activityLogger): JsonResponse
     {
-        $this->authorize('reply', $ticket);
+        $user = $this->resolveStudent($request);
+        abort_unless($ticket->user_id === $user->id, 404);
 
         if ($ticket->status === 'closed') {
             return response()->json(['message' => 'برای تیکت بسته‌شده پاسخ جدید ثبت نمی‌شود.'], 409);
         }
 
-        $reply = DB::transaction(function () use ($request, $ticket): TicketReply {
-            $reply = $ticket->replies()->create([
-                'user_id' => $request->user()->id,
-                'body' => $request->validated('body'),
-            ]);
+        $reply = $ticket->replies()->create([
+            'user_id' => $user->id,
+            'body' => $request->validated('body'),
+        ]);
 
-            if ($request->user()->role === 'admin') {
-                $ticket->update(['status' => 'answered']);
-            }
-
-            return $reply;
-        });
-
-        $activityLogger->log('ticket.replied', $ticket, ['reply_id' => $reply->id]);
+        $activityLogger->log('ticket.replied', $ticket, ['reply_id' => $reply->id], $user->id);
 
         return response()->json(['data' => new TicketReplyResource($reply->load('user'))], 201);
     }
 
-    /** بستن تیکت متعلق به کاربر جاری. */
-    public function close(Request $request, Ticket $ticket, ActivityLogger $activityLogger): JsonResponse
+    /** بستن تیکت متعلق به دانشجو. */
+    public function close(TicketIdentityRequest $request, Ticket $ticket, ActivityLogger $activityLogger): JsonResponse
     {
-        $this->authorize('close', $ticket);
-        $ticket->update(['status' => 'closed', 'closed_at' => now(), 'closed_by' => $request->user()->id]);
-        $activityLogger->log('ticket.closed', $ticket);
+        $user = $this->resolveStudent($request);
+        abort_unless($ticket->user_id === $user->id, 404);
+
+        if ($ticket->status === 'closed') {
+            return response()->json(['message' => 'تیکت از قبل بسته شده است.'], 409);
+        }
+
+        $ticket->update(['status' => 'closed', 'closed_at' => now(), 'closed_by' => $user->id]);
+        $activityLogger->log('ticket.closed', $ticket, userId: $user->id);
 
         return response()->json(['data' => new TicketResource($ticket->load('category'))]);
+    }
+
+    private function resolveStudent(TicketIdentityRequest $request): User
+    {
+        return User::query()
+            ->where('national_id', $request->validated('national_id'))
+            ->where('student_number', $request->validated('student_number'))
+            ->where('role', 'student')
+            ->where('status', 'active')
+            ->firstOrFail();
     }
 }

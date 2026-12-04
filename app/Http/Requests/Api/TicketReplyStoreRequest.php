@@ -2,19 +2,8 @@
 
 namespace App\Http\Requests\Api;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
-
-class TicketReplyStoreRequest extends FormRequest
+class TicketReplyStoreRequest extends TicketIdentityRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -22,6 +11,6 @@ class TicketReplyStoreRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['body' => ['required', 'string', 'max:10000']];
+        return [...parent::rules(), 'body' => ['required', 'string', 'max:10000']];
     }
 }

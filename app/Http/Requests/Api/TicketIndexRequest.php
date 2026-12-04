@@ -2,19 +2,8 @@
 
 namespace App\Http\Requests\Api;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
-
-class TicketIndexRequest extends FormRequest
+class TicketIndexRequest extends TicketIdentityRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -23,6 +12,7 @@ class TicketIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
             'type' => ['sometimes', 'in:problem,criticism,suggestion,comment'],
             'status' => ['sometimes', 'in:open,answered,closed'],

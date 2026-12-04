@@ -9,6 +9,7 @@ use App\Models\GuestRequest;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Dedoc\Scramble\Attributes\Group;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,6 +20,13 @@ class GuestRequestController extends Controller
     /** فهرست درخواست‌های میهمانی ثبت‌شده به نام میزبان جاری. */
     public function index(Request $request): AnonymousResourceCollection
     {
+        if (! $request->user()->samadLinked()) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'این بخش فقط برای ورود از طریق سماد فعال است.',
+                'code' => 'samad_required',
+            ], 403));
+        }
+
         return GuestRequestResource::collection(
             GuestRequest::where('host_user_id', $request->user()->id)
                 ->with(['assignment.dormitory', 'attachments'])->latest()->paginate(15),
