@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\SamadIdentityVerifier;
 use App\Models\User;
+use App\Services\Samad\NotConfiguredVerifier;
 use App\Support\PermissionCatalog;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\MediaType;
@@ -21,7 +23,15 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Register any application services.
      */
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->bind(
+            SamadIdentityVerifier::class,
+            fn ($app): SamadIdentityVerifier => $app->make(
+                $app['config']->get('services.samad.verifier', NotConfiguredVerifier::class),
+            ),
+        );
+    }
 
     /**
      * Bootstrap any application services.
@@ -34,9 +44,8 @@ class AppServiceProvider extends ServiceProvider
 
         Scramble::afterOpenApiGenerated(function (OpenApi $openApi): void {
             $requestExamples = [
-                '/register|post' => ['first_name' => 'علی', 'last_name' => 'نمونه', 'national_id' => '0084575943', 'student_number' => '14030001', 'password' => 'secret123', 'captcha_key' => 'کلید کپچا', 'captcha_answer' => 'ABCDE'],
-                '/login|post' => ['national_id' => '0084575943', 'password' => 'secret123', 'captcha_key' => 'کلید کپچا', 'captcha_answer' => 'ABCDE'],
-                '/auth/samad|post' => ['samad_token' => '<رشتهٔ توکن ساماد>', 'national_id' => '0084575943', 'student_number' => '14030001', 'first_name' => 'علی', 'last_name' => 'نمونه'],
+                '/login|post' => ['student_number' => '14030001', 'national_id' => '0084575943', 'password' => 'secret123', 'captcha_key' => 'کلید کپچا', 'captcha_answer' => 'ABCDE'],
+                '/auth/samad|post' => ['samad_token' => '<رشتهٔ اثبات هویت سماد>'],
                 '/tickets|post' => ['national_id' => '0084575943', 'student_number' => '14030001', 'category_id' => 1, 'type' => 'problem', 'title' => 'نمونه عنوان', 'body' => 'شرح درخواست'],
                 '/tickets/{ticket}/replies|post' => ['national_id' => '0084575943', 'student_number' => '14030001', 'body' => 'پاسخ نمونه'],
                 '/tickets/{ticket}/close|post' => ['national_id' => '0084575943', 'student_number' => '14030001'],
@@ -47,9 +56,8 @@ class AppServiceProvider extends ServiceProvider
             ];
             $successExamples = [
                 '/captcha|get' => ['key' => 'کلید کپچا', 'image' => 'data:image/png;base64,...', 'expires_in' => 180],
-                '/register|post' => ['message' => "\u{062B}\u{0628}\u{062A}\u{200C}\u{0646}\u{0627}\u{0645} \u{0628}\u{0627} \u{0645}\u{0648}\u{0641}\u{0642}\u{06CC}\u{062A} \u{0627}\u{0646}\u{062C}\u{0627}\u{0645} \u{0634}\u{062F} \u{0648} \u{062D}\u{0633}\u{0627}\u{0628} \u{0641}\u{0639}\u{0627}\u{0644} \u{0627}\u{0633}\u{062A}.", 'data' => ['id' => 1, 'status' => 'active'], 'token' => '1|sample-token', 'token_type' => 'Bearer'],
-                '/login|post' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'role' => 'student', 'status' => 'active'], 'token' => '1|نمونه‌توکن', 'token_type' => 'Bearer'],
-                '/auth/samad|post' => ['message' => 'حساب دانشجویی ساخته شد و ورود با موفقیت انجام شد.', 'account_created' => true, 'data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'national_id' => '0084575943', 'student_number' => '14030001', 'role' => 'student', 'status' => 'active'], 'token' => '1|sample-token', 'token_type' => 'Bearer'],
+                '/login|post' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'must_change_password' => false, 'capabilities' => ['can_use_self' => false, 'can_use_dorm' => false, 'samad_linked' => false, 'must_change_password' => false]], 'token' => '1|نمونه‌توکن', 'token_type' => 'Bearer', 'must_change_password' => false],
+                '/auth/samad|post' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'must_change_password' => false, 'capabilities' => ['can_use_self' => true, 'can_use_dorm' => true, 'samad_linked' => true, 'must_change_password' => false]], 'token' => '1|sample-token', 'token_type' => 'Bearer', 'must_change_password' => false],
                 '/logout|post' => ['message' => 'با موفقیت خارج شدید.'],
                 '/me|get' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'status' => 'active']],
                 '/categories|get' => ['data' => [['id' => 1, 'name' => 'آموزشی', 'children' => []]]],
@@ -102,7 +110,7 @@ class AppServiceProvider extends ServiceProvider
                         }
                     }
 
-                    $successStatus = in_array($operationKey, ['/register|post', '/tickets|post', '/tickets/{ticket}/replies|post', '/guest-requests|post'], true) ? '201' : '200';
+                    $successStatus = in_array($operationKey, ['/tickets|post', '/tickets/{ticket}/replies|post', '/guest-requests|post'], true) ? '201' : '200';
                     foreach ($operation->responses ?? [] as $response) {
                         if (! $response instanceof Response || (string) $response->code !== $successStatus || ! isset($successExamples[$operationKey])) {
                             continue;
@@ -116,9 +124,8 @@ class AppServiceProvider extends ServiceProvider
                             }
                         }
                     }
-                    $isPublic = in_array($route, ['/captcha', '/register', '/login', '/app/version'], true)
+                    $isPublic = in_array($route, ['/captcha', '/login', '/app/version', '/auth/samad'], true)
                         || str_starts_with($route, '/app/download')
-                        || $route === '/auth/samad'
                         || in_array($route, ['/halls', '/halls/{hall}/slots', '/reservations', '/reservations/{reservation}/cancel'], true)
                         || str_starts_with($route, '/tickets')
                         || (in_array($route, ['/guest-requests', '/guest-requests/status'], true) && $method === 'post');
@@ -155,15 +162,15 @@ class AppServiceProvider extends ServiceProvider
                         || ($route === '/reservations' && $method === 'get')
                         || ($route === '/notifications' && $method === 'get')
                         || ($route === '/auth/samad' && $method === 'post')
-                        || ($method === 'post' && in_array($route, ['/register', '/login', '/tickets', '/tickets/{ticket}/replies', '/reservations'], true));
+                        || ($method === 'post' && in_array($route, ['/login', '/tickets', '/tickets/{ticket}/replies', '/reservations'], true));
 
                     if ($hasValidation) {
                         $addResponse($operation, 422, 'ورودی‌ها نامعتبر هستند؛ پاسخ شامل message و errors است.');
                     }
 
                     if ($route === '/auth/samad' && $method === 'post') {
-                        $addResponse($operation, 403, 'حساب کاربری دانشجو فعال نیست.');
-                        $addResponse($operation, 409, 'کد ملی یا شمارهٔ دانشجویی با حساب دیگری تداخل دارد.');
+                        $addResponse($operation, 401, 'اثبات هویت سماد تأیید نشد.');
+                        $addResponse($operation, 403, 'حسابی با این هویت یافت نشد یا فعال نیست؛ حساب جدید از این مسیر ساخته نمی‌شود.');
                     }
 
                     if (($route === '/captcha' && $method === 'get')
@@ -172,7 +179,7 @@ class AppServiceProvider extends ServiceProvider
                         || str_starts_with($route, '/app/download')
                         || str_starts_with($route, '/tickets')
                         || str_starts_with($route, '/notifications')
-                        || ($method === 'post' && in_array($route, ['/register', '/login'], true))) {
+                        || ($method === 'post' && $route === '/login')) {
                         $addResponse($operation, 429, 'محدودیت تعداد درخواست‌ها رد شده است.');
                     }
                 }
