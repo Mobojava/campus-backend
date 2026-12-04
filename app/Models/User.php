@@ -22,7 +22,7 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     protected $fillable = [
         'first_name', 'last_name', 'national_id', 'student_number', 'phone', 'password',
-        'gender', 'role', 'status', 'approved_at', 'approved_by',
+        'gender', 'course_type', 'role', 'status', 'approved_at', 'approved_by', 'auth_source',
     ];
 
     protected $hidden = ['national_id', 'password', 'TOKEN', 'remember_token'];
@@ -47,6 +47,34 @@ class User extends Authenticatable implements FilamentUser, HasName
         return [
             'approved_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
+            'initial_password_expires_at' => 'datetime',
+            'samad_verified_at' => 'datetime',
+        ];
+    }
+
+    public function samadLinked(): bool
+    {
+        return $this->samad_verified_at !== null;
+    }
+
+    public function initialPasswordExpired(): bool
+    {
+        return $this->must_change_password
+            && $this->initial_password_expires_at !== null
+            && $this->initial_password_expires_at->isPast();
+    }
+
+    /** @return array{can_use_self: bool, can_use_dorm: bool, samad_linked: bool, must_change_password: bool} */
+    public function capabilities(): array
+    {
+        $samadLinked = $this->samadLinked();
+
+        return [
+            'can_use_self' => $samadLinked,
+            'can_use_dorm' => $samadLinked,
+            'samad_linked' => $samadLinked,
+            'must_change_password' => (bool) $this->must_change_password,
         ];
     }
 

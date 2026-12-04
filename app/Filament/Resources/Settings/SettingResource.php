@@ -23,7 +23,16 @@ use Illuminate\Database\Eloquent\Builder;
 
 class SettingResource extends BaseResource
 {
+    private const SPECIAL_KEYS = [
+        'reservation_reserver_visibility',
+        'initial_password_mode',
+        'initial_password_ttl_days',
+        'registration_open',
+    ];
+
     protected static ?string $model = Setting::class;
+
+    protected static ?string $permissionPrefix = 'settings';
 
     protected static string $modelLabelCode = '062A0646063806CC0645';
 
@@ -44,7 +53,7 @@ class SettingResource extends BaseResource
                     ->required(),
                 Textarea::make('value')
                     ->label('مقدار تنظیم')
-                    ->visible(fn (?Setting $record): bool => $record?->key !== 'reservation_reserver_visibility')
+                    ->visible(fn (?Setting $record): bool => ! in_array($record?->key, self::SPECIAL_KEYS, true))
                     ->columnSpanFull(),
                 Select::make('value')
                     ->label('مقدار نمایش نام رزروکننده')
@@ -55,6 +64,28 @@ class SettingResource extends BaseResource
                     ])
                     ->required()
                     ->visible(fn (?Setting $record): bool => $record?->key === 'reservation_reserver_visibility'),
+                Select::make('value')
+                    ->label('حالت رمز اولیه')
+                    ->options([
+                        'national_id' => 'کد ملی دانشجو (ناامن)',
+                        'random' => 'رمز تصادفی هشت‌رقمی',
+                    ])
+                    ->required()
+                    ->visible(fn (?Setting $record): bool => $record?->key === 'initial_password_mode')
+                    ->helperText('حالت کد ملی فقط برای شروع سریع است؛ کد ملی اطلاعات محرمانه نیست و حدس‌زدنی است.'),
+                TextInput::make('value')
+                    ->label('مهلت رمز اولیه (روز)')
+                    ->numeric()
+                    ->minValue(0)
+                    ->required()
+                    ->visible(fn (?Setting $record): bool => $record?->key === 'initial_password_ttl_days')
+                    ->helperText('عدد صفر یعنی رمز اولیه هرگز منقضی نمی‌شود.'),
+                Select::make('value')
+                    ->label('ثبت‌نام آزاد')
+                    ->options(['0' => 'بسته (فقط ادمین حساب می‌سازد)', '1' => 'باز'])
+                    ->required()
+                    ->visible(fn (?Setting $record): bool => $record?->key === 'registration_open')
+                    ->helperText('با بسته بودن، درخواست ثبت‌نام از برنامهٔ دانشجو رد می‌شود.'),
             ]);
     }
 
@@ -67,19 +98,17 @@ class SettingResource extends BaseResource
                     ->formatStateUsing(fn (string $state): string => self::settingLabel($state))
                     ->searchable(),
                 TextColumn::make('created_at')
-                    ->label('ط²ظ…ط§ظ† ط«ط¨طھ')
+                    ->label('زمان ثبت')
                     ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->label('ط²ظ…ط§ظ† ظˆغŒط±ط§غŒط´')
+                    ->label('زمان ویرایش')
                     ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->recordActions([
                 EditAction::make()->extraModalFooterActions([HelpActions::make('راهنمای تنظیمات', 'filament.help.settings', 'editHelp')]),
                 DeleteAction::make(),
@@ -114,6 +143,10 @@ class SettingResource extends BaseResource
             'reservation_window_days' => 'بازهٔ رزرو سالن به روز',
             'reservation_max_active_per_user' => 'سقف رزرو فعال هر کاربر',
             'reservation_reserver_visibility' => 'نمایش اطلاعات رزروکننده',
+            'reservation_game_duration_minutes' => 'مدت هر بازی (دقیقه)',
+            'initial_password_mode' => 'حالت رمز اولیهٔ دانشجو',
+            'initial_password_ttl_days' => 'مهلت اعتبار رمز اولیه (روز)',
+            'registration_open' => 'ثبت‌نام آزاد دانشجو',
         ][$key] ?? 'تنظیم سفارشی';
     }
 
@@ -128,6 +161,10 @@ class SettingResource extends BaseResource
             'reservation_window_days' => 'بازهٔ رزرو سالن به روز',
             'reservation_max_active_per_user' => 'سقف رزرو فعال هر کاربر',
             'reservation_reserver_visibility' => 'نمایش اطلاعات رزروکننده',
+            'reservation_game_duration_minutes' => 'مدت هر بازی (دقیقه)',
+            'initial_password_mode' => 'حالت رمز اولیهٔ دانشجو',
+            'initial_password_ttl_days' => 'مهلت اعتبار رمز اولیه (روز)',
+            'registration_open' => 'ثبت‌نام آزاد دانشجو',
         ])[$label] ?? $label;
     }
 }

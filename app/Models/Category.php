@@ -8,11 +8,29 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    protected $fillable = ['parent_id', 'name', 'icon', 'sort_order', 'is_active'];
+    protected $fillable = ['parent_id', 'name', 'icon', 'sort_order', 'is_active', 'requires_samad'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'sort_order' => 'integer'];
+        return ['is_active' => 'boolean', 'sort_order' => 'integer', 'requires_samad' => 'boolean'];
+    }
+
+    public function effectiveRequiresSamad(): bool
+    {
+        $category = $this;
+        $visited = [];
+
+        while ($category instanceof self && ! in_array($category->id, $visited, true)) {
+            $visited[] = $category->id;
+
+            if ($category->requires_samad) {
+                return true;
+            }
+
+            $category = $category->parent;
+        }
+
+        return false;
     }
 
     public function parent(): BelongsTo
