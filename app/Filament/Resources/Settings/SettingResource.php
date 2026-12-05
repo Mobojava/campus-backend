@@ -141,6 +141,7 @@ class SettingResource extends BaseResource
             'app_latest_version',
             'app_min_version',
             'app_download_url',
+            'student_import_patterns',
         ]);
     }
 

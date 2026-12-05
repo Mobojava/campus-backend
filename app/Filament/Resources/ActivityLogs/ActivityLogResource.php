@@ -89,6 +89,7 @@ class ActivityLogResource extends BaseResource
             'user.disabled' => 'مسدودسازی کاربر',
             'user.unblocked' => 'رفع مسدودی کاربر',
             'user.password_reset' => 'تغییر گذرواژهٔ کاربر',
+            'student.import' => 'ایمپورت دانشجویان از اکسل',
             'app.update_requested' => 'ثبت نسخهٔ تازهٔ برنامه',
             'notification.sent' => 'ارسال اعلان',
         ][$action] ?? 'رویداد دیگر';
@@ -121,6 +122,10 @@ class ActivityLogResource extends BaseResource
             'dormitory_id' => 'شناسهٔ خوابگاه',
             'type' => 'گونهٔ اعلان',
             'recipient_id' => 'شناسهٔ گیرنده',
+            'file_name' => 'نام فایل',
+            'new_count' => 'تعداد حساب جدید',
+            'updated_count' => 'تعداد به‌روزرسانی',
+            'error_count' => 'تعداد ردیف خطادار',
         ];
         $values = [
             'pending' => 'در انتظار بررسی',

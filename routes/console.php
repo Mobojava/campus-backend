@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\StudentImport\StudentImportService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -10,3 +11,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('tournaments:remind-registration-closing')->hourly();
 Schedule::command('model:prune')->daily();
+Schedule::call(fn () => app(StudentImportService::class)->cleanupExpiredFiles())->daily();

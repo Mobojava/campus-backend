@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users;
 
 use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Users\Pages\ManageUsers;
+use App\Filament\Resources\Users\Pages\StudentImport;
 use App\Filament\Support\HelpActions;
 use App\Models\ActivityLog;
 use App\Models\User;
@@ -183,7 +184,10 @@ class UserResource extends BaseResource
 
     public static function getPages(): array
     {
-        return ['index' => ManageUsers::route('/')];
+        return [
+            'index' => ManageUsers::route('/'),
+            'import' => StudentImport::route('/import'),
+        ];
     }
 
     public static function getEloquentQuery(): Builder

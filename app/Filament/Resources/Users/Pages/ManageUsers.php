@@ -8,8 +8,10 @@ use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\AnnouncementService;
 use App\Services\InitialPasswordService;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
 class ManageUsers extends HelpActionPage
@@ -19,6 +21,12 @@ class ManageUsers extends HelpActionPage
     protected function pageActions(): array
     {
         return [
+            Action::make('importStudents')
+                ->label('ایمپورت از اکسل')
+                ->icon(Heroicon::OutlinedArrowUpTray)
+                ->color('gray')
+                ->url(UserResource::getUrl('import'))
+                ->authorize(fn (): bool => UserResource::canCreate()),
             CreateAction::make()->using(function (array $data): User {
                 $user = User::query()->create([
                     ...$data,
