@@ -28,6 +28,23 @@ class TournamentApiTest extends TestCase
         $this->assertDatabaseCount('teams', 0);
     }
 
+    public function test_team_cannot_be_created_before_registration_opens(): void
+    {
+        $tournament = Tournament::factory()->create([
+            'status' => Tournament::STATUS_REGISTRATION_OPEN,
+            'registration_opens_at' => now(Tournament::TIMEZONE)->addDay(),
+            'registration_closes_at' => now(Tournament::TIMEZONE)->addDays(7),
+        ]);
+        $captain = $this->student();
+
+        $this->actingAs($captain)
+            ->postJson("/api/tournaments/{$tournament->id}/teams", ['name' => 'تیم آزمایشی'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.team.0', 'در حال حاضر ثبت‌نام این مسابقه باز نیست.');
+
+        $this->assertDatabaseCount('teams', 0);
+    }
+
     public function test_captain_gender_must_match_the_tournament(): void
     {
         $tournament = Tournament::factory()->female()->create();
