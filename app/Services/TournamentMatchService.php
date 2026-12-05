@@ -170,8 +170,14 @@ class TournamentMatchService
         return $warnings;
     }
 
-    public function recordResult(TournamentMatch $match, int $scoreA, int $scoreB, ?string $notes, User $admin): TournamentMatch
-    {
+    public function recordResult(
+        TournamentMatch $match,
+        int $scoreA,
+        int $scoreB,
+        ?string $notes,
+        User $admin,
+        ?int $winnerTeamId = null,
+    ): TournamentMatch {
         $match->loadMissing(['tournament.sport', 'teamA', 'teamB', 'nextMatch']);
         $tournament = $match->tournament;
 
@@ -198,10 +204,22 @@ class TournamentMatchService
         }
 
         if ($isDraw && $tournament->format === Tournament::FORMAT_KNOCKOUT) {
-            $this->fail('در مسابقات حذفی نتیجهٔ مساوی مجاز نیست.');
-        }
+            if ($winnerTeamId === null) {
+                $this->fail('در بازی حذفی با نتیجهٔ مساوی، انتخاب برنده الزامی است.');
+            }
 
-        $winnerId = $isDraw ? null : ($scoreA > $scoreB ? $match->team_a_id : $match->team_b_id);
+            if (! in_array($winnerTeamId, [(int) $match->team_a_id, (int) $match->team_b_id], true)) {
+                $this->fail('برندهٔ انتخاب‌شده باید یکی از دو تیم این بازی باشد.', 'winner_team_id');
+            }
+
+            if (trim((string) $notes) === '') {
+                $this->fail('برای ثبت نتیجهٔ مساوی در بازی حذفی، دلیل (مثلاً ضربات پنالتی) را در یادداشت بنویسید.', 'notes');
+            }
+
+            $winnerId = $winnerTeamId;
+        } else {
+            $winnerId = $isDraw ? null : ($scoreA > $scoreB ? $match->team_a_id : $match->team_b_id);
+        }
         $wasFinished = $match->isFinished();
         $oldWinnerId = $match->winner_team_id;
 

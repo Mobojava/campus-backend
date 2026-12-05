@@ -19,6 +19,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -73,7 +74,7 @@ class TournamentMatches extends ViewRecord implements HasTable
             ->query(
                 TournamentMatch::query()
                     ->where('tournament_id', $this->getRecord()->getKey())
-                    ->with(['teamA:id,name', 'teamB:id,name', 'hall:id,name']),
+                    ->with(['teamA:id,name', 'teamB:id,name', 'hall:id,name', 'tournament.sport']),
             )
             ->defaultSort('round')
             ->columns([
@@ -294,7 +295,8 @@ class TournamentMatches extends ViewRecord implements HasTable
                     ->rows(2),
             ])
             ->fillForm(fn (TournamentMatch $record): array => [
-                'scheduled_at' => JalaliDate::formatInTimezone($record->scheduled_at, Tournament::TIMEZONE),
+                'scheduled_at' => JalaliDate::formatInTimezone($record->scheduled_at, Tournament::TIMEZONE, 'Y/m/d'),
+                'scheduled_at_time' => JalaliDate::formatInTimezone($record->scheduled_at, Tournament::TIMEZONE, 'H:i'),
                 'hall_id' => $record->hall_id,
                 'venue' => $record->venue,
                 'team_a_id' => $record->team_a_id,
@@ -349,19 +351,36 @@ class TournamentMatches extends ViewRecord implements HasTable
                     ->label('امتیاز تیم الف')
                     ->numeric()
                     ->minValue(0)
+                    ->live()
                     ->required(),
                 TextInput::make('score_b')
                     ->label('امتیاز تیم ب')
                     ->numeric()
                     ->minValue(0)
+                    ->live()
                     ->required(),
+                Select::make('winner_team_id')
+                    ->label('برنده (پس از ضربات پنالتی)')
+                    ->options(fn (TournamentMatch $record): array => [
+                        $record->team_a_id => $record->teamA?->name ?? 'تیم الف',
+                        $record->team_b_id => $record->teamB?->name ?? 'تیم ب',
+                    ])
+                    ->placeholder('انتخاب برنده')
+                    ->required(fn (Get $get, TournamentMatch $record): bool => $this->isKnockoutDraw($record, $get))
+                    ->visible(fn (Get $get, TournamentMatch $record): bool => $this->isKnockoutDraw($record, $get))
+                    ->helperText('برای نتیجهٔ مساوی در بازی حذفی، برندهٔ نهایی را انتخاب کنید.'),
                 Textarea::make('notes')
                     ->label('یادداشت')
-                    ->rows(2),
+                    ->rows(2)
+                    ->required(fn (Get $get, TournamentMatch $record): bool => $this->isKnockoutDraw($record, $get))
+                    ->helperText(fn (Get $get, TournamentMatch $record): ?string => $this->isKnockoutDraw($record, $get)
+                        ? 'دلیل تعیین برنده (مثلاً ضربات پنالتی) را بنویسید.'
+                        : null),
             ])
             ->fillForm(fn (TournamentMatch $record): array => [
                 'score_a' => $record->score_a,
                 'score_b' => $record->score_b,
+                'winner_team_id' => $record->winner_team_id,
                 'notes' => $record->notes,
             ])
             ->action(function (TournamentMatch $record, array $data): void {
@@ -375,6 +394,7 @@ class TournamentMatches extends ViewRecord implements HasTable
                         (int) $data['score_b'],
                         $data['notes'] ?? null,
                         $admin,
+                        isset($data['winner_team_id']) ? (int) $data['winner_team_id'] : null,
                     );
                 } catch (ValidationException $exception) {
                     Notification::make()
@@ -394,6 +414,24 @@ class TournamentMatches extends ViewRecord implements HasTable
                     ->success()
                     ->send();
             });
+    }
+
+    private function isKnockoutDraw(TournamentMatch $record, Get $get): bool
+    {
+        $sport = $record->tournament->sport;
+
+        if ($record->tournament->format !== Tournament::FORMAT_KNOCKOUT || ($sport?->isVolleyball() ?? false)) {
+            return false;
+        }
+
+        $scoreA = $get('score_a');
+        $scoreB = $get('score_b');
+
+        if ($scoreA === null || $scoreA === '' || $scoreB === null || $scoreB === '') {
+            return false;
+        }
+
+        return (int) $scoreA === (int) $scoreB;
     }
 
     /**
