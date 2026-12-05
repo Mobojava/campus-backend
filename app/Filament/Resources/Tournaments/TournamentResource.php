@@ -132,7 +132,12 @@ class TournamentResource extends BaseResource
                 afterField: 'registration_opens_at',
                 afterMessage: 'زمان پایان ثبت‌نام باید بعد از شروع آن باشد.',
             ),
-            JalaliFields::dateTime('starts_at', 'شروع مسابقه (شمسی)'),
+            JalaliFields::dateTime(
+                'starts_at',
+                'شروع مسابقه (شمسی)',
+                afterField: 'registration_closes_at',
+                afterMessage: 'زمان شروع مسابقه باید بعد از پایان ثبت‌نام باشد.',
+            ),
             JalaliFields::dateTime(
                 'ends_at',
                 'پایان مسابقه (شمسی)',
