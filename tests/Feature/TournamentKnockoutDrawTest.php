@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Sport;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentMatch;
@@ -17,7 +18,8 @@ class TournamentKnockoutDrawTest extends TestCase
 
     public function test_knockout_draw_requires_an_explicit_winner_and_a_reason(): void
     {
-        $tournament = Tournament::factory()->knockout()->create();
+        $sport = Sport::factory()->create(['name' => 'فوتبال']);
+        $tournament = Tournament::factory()->knockout()->create(['sport_id' => $sport->id]);
         $teamA = Team::factory()->approved()->create(['tournament_id' => $tournament->id]);
         $teamB = Team::factory()->approved()->create(['tournament_id' => $tournament->id]);
         $match = TournamentMatch::factory()->create([

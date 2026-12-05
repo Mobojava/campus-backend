@@ -22,7 +22,7 @@ class TournamentPointsRulesTest extends TestCase
     public function test_knockout_tournament_ignores_points_fields(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        $sport = Sport::factory()->create();
+        $sport = Sport::factory()->create(['name' => 'فوتبال']);
 
         $this->createTournament($sport, [
             'format' => Tournament::FORMAT_KNOCKOUT,
