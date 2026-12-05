@@ -172,7 +172,7 @@ class TournamentMatchService
 
     public function recordResult(TournamentMatch $match, int $scoreA, int $scoreB, ?string $notes, User $admin): TournamentMatch
     {
-        $match->loadMissing(['tournament', 'teamA', 'teamB', 'nextMatch']);
+        $match->loadMissing(['tournament.sport', 'teamA', 'teamB', 'nextMatch']);
         $tournament = $match->tournament;
 
         if ($match->status === TournamentMatch::STATUS_CANCELLED) {
@@ -191,11 +191,17 @@ class TournamentMatchService
             $this->fail('امتیازها نمی‌توانند منفی باشند.');
         }
 
-        if ($tournament->format === Tournament::FORMAT_KNOCKOUT && $scoreA === $scoreB) {
+        $isDraw = $scoreA === $scoreB;
+
+        if ($isDraw && ($tournament->sport?->isVolleyball() ?? false)) {
+            $this->fail('در رشتهٔ والیبال نتیجهٔ مساوی ثبت نمی‌شود.');
+        }
+
+        if ($isDraw && $tournament->format === Tournament::FORMAT_KNOCKOUT) {
             $this->fail('در مسابقات حذفی نتیجهٔ مساوی مجاز نیست.');
         }
 
-        $winnerId = $scoreA === $scoreB ? null : ($scoreA > $scoreB ? $match->team_a_id : $match->team_b_id);
+        $winnerId = $isDraw ? null : ($scoreA > $scoreB ? $match->team_a_id : $match->team_b_id);
         $wasFinished = $match->isFinished();
         $oldWinnerId = $match->winner_team_id;
 

@@ -20,6 +20,13 @@ class Sport extends Model
         return ['is_active' => 'boolean'];
     }
 
+    public function isVolleyball(): bool
+    {
+        $name = mb_strtolower($this->name);
+
+        return str_contains($name, 'والیبال') || str_contains($name, 'volley');
+    }
+
     public function halls(): BelongsToMany
     {
         return $this->belongsToMany(Hall::class)->using(HallSport::class);

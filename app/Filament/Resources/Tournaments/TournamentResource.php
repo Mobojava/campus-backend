@@ -7,6 +7,7 @@ use App\Filament\Resources\Tournaments\Pages\ManageTournaments;
 use App\Filament\Resources\Tournaments\Pages\TournamentMatches;
 use App\Filament\Support\HelpActions;
 use App\Filament\Support\JalaliFields;
+use App\Models\Sport;
 use App\Models\Tournament;
 use App\Support\JalaliDate;
 use BackedEnum;
@@ -57,6 +58,7 @@ class TournamentResource extends BaseResource
                 ->relationship('sport', 'name', fn ($query) => $query->where('is_active', true))
                 ->searchable()
                 ->preload()
+                ->live()
                 ->required(),
             Select::make('gender')
                 ->label('جنسیت')
@@ -73,8 +75,8 @@ class TournamentResource extends BaseResource
                         return;
                     }
 
-                    $opens = JalaliDate::parseDateTime((string) $get('registration_opens_at'));
-                    $closes = JalaliDate::parseDateTime((string) $get('registration_closes_at'));
+                    $opens = JalaliFields::combine($get('registration_opens_at'), $get('registration_opens_at_time'));
+                    $closes = JalaliFields::combine($get('registration_closes_at'), $get('registration_closes_at_time'));
 
                     if ($opens === null || $closes === null) {
                         return;
@@ -90,6 +92,7 @@ class TournamentResource extends BaseResource
                 ->label('قالب مسابقه')
                 ->options(Tournament::formatOptions())
                 ->default(Tournament::FORMAT_LEAGUE)
+                ->live()
                 ->required()
                 ->helperText('پس از ساخت برنامه از تب «بازی‌ها» قابل تغییر است.'),
             TextInput::make('points_win')
@@ -97,25 +100,45 @@ class TournamentResource extends BaseResource
                 ->numeric()
                 ->minValue(0)
                 ->default(3)
-                ->required(),
+                ->required(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT)
+                ->visible(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT)
+                ->dehydrated(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT),
             TextInput::make('points_draw')
                 ->label('امتیاز مساوی')
                 ->numeric()
                 ->minValue(0)
                 ->default(1)
-                ->required(),
+                ->required(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT)
+                ->visible(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT)
+                ->dehydrated(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT)
+                ->disabled(fn (Get $get): bool => self::sportIsVolleyball($get('sport_id')))
+                ->dehydrateStateUsing(fn ($state, Get $get): int => self::sportIsVolleyball($get('sport_id')) ? 0 : (int) $state)
+                ->helperText(fn (Get $get): ?string => self::sportIsVolleyball($get('sport_id'))
+                    ? 'این رشته نتیجهٔ مساوی ندارد؛ امتیاز مساوی همیشه ۰ ثبت می‌شود.'
+                    : null),
             TextInput::make('points_loss')
                 ->label('امتیاز باخت')
                 ->numeric()
                 ->minValue(0)
                 ->default(0)
-                ->required(),
+                ->required(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT)
+                ->visible(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT)
+                ->dehydrated(fn (Get $get): bool => $get('format') !== Tournament::FORMAT_KNOCKOUT),
             JalaliFields::dateTime('registration_opens_at', 'شروع ثبت‌نام (شمسی)', required: true),
-            JalaliFields::dateTime('registration_closes_at', 'پایان ثبت‌نام (شمسی)', required: true)
-                ->rule(JalaliFields::after('registration_opens_at', 'زمان پایان ثبت‌نام باید بعد از شروع آن باشد.')),
+            JalaliFields::dateTime(
+                'registration_closes_at',
+                'پایان ثبت‌نام (شمسی)',
+                required: true,
+                afterField: 'registration_opens_at',
+                afterMessage: 'زمان پایان ثبت‌نام باید بعد از شروع آن باشد.',
+            ),
             JalaliFields::dateTime('starts_at', 'شروع مسابقه (شمسی)'),
-            JalaliFields::dateTime('ends_at', 'پایان مسابقه (شمسی)')
-                ->rule(JalaliFields::after('starts_at', 'زمان پایان مسابقه باید بعد از شروع آن باشد.')),
+            JalaliFields::dateTime(
+                'ends_at',
+                'پایان مسابقه (شمسی)',
+                afterField: 'starts_at',
+                afterMessage: 'زمان پایان مسابقه باید بعد از شروع آن باشد.',
+            ),
             TextInput::make('min_members')
                 ->label('حداقل اعضای فعال')
                 ->numeric()
@@ -197,6 +220,15 @@ class TournamentResource extends BaseResource
                 DeleteAction::make(),
             ])
             ->toolbarActions([]);
+    }
+
+    private static function sportIsVolleyball(mixed $sportId): bool
+    {
+        if ($sportId === null || $sportId === '') {
+            return false;
+        }
+
+        return Sport::query()->whereKey($sportId)->first()?->isVolleyball() ?? false;
     }
 
     public static function getPages(): array
