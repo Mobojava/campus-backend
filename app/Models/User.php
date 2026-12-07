@@ -128,6 +128,11 @@ class User extends Authenticatable implements FilamentUser, HasName
         return $this->hasMany(Notification::class);
     }
 
+    public function notificationPreferences(): HasMany
+    {
+        return $this->hasMany(NotificationPreference::class);
+    }
+
     public function announcements(): HasMany
     {
         return $this->hasMany(Announcement::class, 'created_by');

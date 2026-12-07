@@ -63,6 +63,7 @@ class AuthController extends Controller
         LoginRequest $request,
         LoginThrottleService $throttle,
         ActivityLogger $activityLogger,
+        NotificationService $notifications,
     ): JsonResponse {
         $studentNumber = PersianDigits::toEnglish($request->string('student_number')->toString());
         $nationalId = PersianDigits::toEnglish($request->string('national_id')->toString());
@@ -104,6 +105,7 @@ class AuthController extends Controller
         )->plainTextToken;
 
         $activityLogger->log('login', $user);
+        $notifications->notifyLogin($user);
 
         return response()->json([
             'data' => new UserResource($user),
@@ -160,9 +162,11 @@ class AuthController extends Controller
     }
 
     /** باطل‌کردن توکن دسترسی جاری. */
-    public function logout(Request $request): JsonResponse
+    public function logout(Request $request, NotificationService $notifications): JsonResponse
     {
-        $request->user()->currentAccessToken()?->delete();
+        $user = $request->user();
+        $notifications->notifyLogout($user);
+        $user->currentAccessToken()?->delete();
 
         return response()->json(['message' => 'با موفقیت خارج شدید.']);
     }

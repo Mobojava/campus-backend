@@ -13,6 +13,8 @@ class SamadAccessTest extends TestCase
 
     public function test_samad_route_is_absent_when_the_feature_flag_is_off(): void
     {
+        config(['services.samad.enabled' => false]);
+
         $this->postJson('/api/auth/samad', ['samad_token' => 'any-proof'])
             ->assertNotFound();
 

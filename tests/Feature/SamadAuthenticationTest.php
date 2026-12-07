@@ -14,21 +14,11 @@ class SamadAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function createApplication()
+    protected function setUp(): void
     {
-        putenv('SAMAD_LOGIN_ENABLED=true');
-        $_ENV['SAMAD_LOGIN_ENABLED'] = 'true';
-        $_SERVER['SAMAD_LOGIN_ENABLED'] = 'true';
+        parent::setUp();
 
-        return parent::createApplication();
-    }
-
-    protected function tearDown(): void
-    {
-        putenv('SAMAD_LOGIN_ENABLED');
-        unset($_ENV['SAMAD_LOGIN_ENABLED'], $_SERVER['SAMAD_LOGIN_ENABLED']);
-
-        parent::tearDown();
+        config(['services.samad.enabled' => true]);
     }
 
     public function test_verified_identity_links_to_the_existing_student_account(): void
@@ -45,6 +35,7 @@ class SamadAuthenticationTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('data.id', $user->id)
             ->assertJsonPath('data.capabilities.samad_linked', true)
+            ->assertJsonPath('account_created', false)
             ->assertJsonPath('token_type', 'Bearer');
 
         $user->refresh();
@@ -70,15 +61,60 @@ class SamadAuthenticationTest extends TestCase
         $this->assertSame(0, $user->tokens()->count());
     }
 
-    public function test_samad_never_creates_an_account(): void
+    public function test_a_missing_student_account_is_created_on_first_samad_login(): void
     {
-        $this->verifier('proof-123', new SamadIdentity('40123456', '1234567891'));
+        $this->verifier('proof-123', new SamadIdentity('40123456', '1234567891', 'علی', 'رضایی'));
+
+        $response = $this->postJson('/api/auth/samad', ['samad_token' => 'proof-123'])
+            ->assertOk()
+            ->assertJsonPath('account_created', true)
+            ->assertJsonPath('data.student_number', '40123456')
+            ->assertJsonPath('data.capabilities.samad_linked', true);
+
+        $user = User::query()->sole();
+
+        $this->assertSame('علی', $user->first_name);
+        $this->assertSame('رضایی', $user->last_name);
+        $this->assertSame('40123456', $user->student_number);
+        $this->assertSame('1234567891', $user->national_id);
+        $this->assertSame('student', $user->role);
+        $this->assertSame('active', $user->status);
+        $this->assertSame('samad', $user->auth_source);
+        $this->assertNull($user->password);
+        $this->assertNotNull($user->approved_at);
+        $this->assertNotNull($user->samad_verified_at);
+
+        $this->withToken($response->json('token'))->getJson('/api/me')->assertOk();
+    }
+
+    public function test_repeated_samad_login_reuses_the_created_account(): void
+    {
+        $this->verifier('proof-123', new SamadIdentity('40123456', '1234567891', 'علی', 'رضایی'));
+
+        $first = $this->postJson('/api/auth/samad', ['samad_token' => 'proof-123'])->assertOk();
+
+        $this->verifier('proof-456', new SamadIdentity('40123456', '1234567891', 'علی', 'رضایی'));
+
+        $second = $this->postJson('/api/auth/samad', ['samad_token' => 'proof-456'])
+            ->assertOk()
+            ->assertJsonPath('account_created', false)
+            ->assertJsonPath('data.id', $first->json('data.id'));
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_conflicting_identity_is_rejected_without_creating_an_account(): void
+    {
+        $user = $this->student();
+        $this->verifier('proof-123', new SamadIdentity('99999999', $user->national_id, 'علی', 'رضایی'));
 
         $this->postJson('/api/auth/samad', ['samad_token' => 'proof-123'])
-            ->assertForbidden()
-            ->assertJsonPath('code', 'samad_account_not_found');
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'samad_identity_conflict');
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertNull($user->fresh()->samad_verified_at);
+        $this->assertSame(0, $user->tokens()->count());
     }
 
     public function test_inactive_student_cannot_log_in_through_samad(): void

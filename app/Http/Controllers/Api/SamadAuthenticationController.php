@@ -8,6 +8,7 @@ use App\Http\Requests\Api\SamadAuthenticationRequest;
 use App\Http\Resources\Api\UserResource;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\NotificationService;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 
@@ -16,23 +17,28 @@ use Illuminate\Http\JsonResponse;
     description: <<<'MARKDOWN'
 ## ورود با سماد
 
-این مسیر فقط وقتی فعال است که `SAMAD_LOGIN_ENABLED=true` باشد و یک پیاده‌سازی رسمی برای
-`SamadIdentityVerifier` پیکربندی شده باشد. اثبات هویت فقط در همان درخواست بررسی می‌شود و
-هیچ‌جا ذخیره نمی‌شود.
+این مسیر فقط وقتی فعال است که `SAMAD_LOGIN_ENABLED=true` باشد؛ در غیر این صورت پاسخ 404
+می‌دهد. اثبات هویت فقط در همان درخواست بررسی می‌شود و هیچ‌جا ذخیره نمی‌شود.
 
-سماد فقط به حساب از پیش ساخته‌شده وصل می‌شود؛ حساب جدید ساخته نمی‌شود و مشخصات هویتی از
-بدنهٔ درخواست پذیرفته نمی‌شود.
+اگر حسابی با کد ملی و شمارهٔ دانشجویی تأییدشده وجود نداشته باشد، یک حساب دانشجویی فعال
+ساخته می‌شود و ورود ادامه پیدا می‌کند. مشخصات هویتی از بدنهٔ درخواست خوانده نمی‌شود و فقط
+از نتیجهٔ تأیید توکن سماد می‌آید.
 MARKDOWN,
     weight: 1,
 )]
 class SamadAuthenticationController extends Controller
 {
-    /** ورود با اثبات هویت سماد به حساب موجود. */
+    /** ورود با اثبات هویت سماد؛ در صورت نبود حساب، حساب دانشجویی ساخته می‌شود. */
     public function __invoke(
         SamadAuthenticationRequest $request,
         SamadIdentityVerifier $verifier,
         ActivityLogger $activityLogger,
+        NotificationService $notifications,
     ): JsonResponse {
+        if (! config('services.samad.enabled')) {
+            abort(404);
+        }
+
         $identity = $verifier->verify($request->string('samad_token')->toString());
 
         if ($identity === null) {
@@ -46,16 +52,50 @@ class SamadAuthenticationController extends Controller
 
         $user = User::query()
             ->where('national_id', $identity->nationalId)
-            ->where('student_number', $identity->studentNumber)
             ->first();
 
-        if (! $user || $user->role !== 'student') {
-            $activityLogger->log('samad.login.failed', null, ['reason' => 'account_not_found']);
+        if ($user === null && User::query()->where('student_number', $identity->studentNumber)->exists()) {
+            $activityLogger->log('samad.login.failed', null, ['reason' => 'identity_conflict']);
 
             return response()->json([
-                'message' => 'حسابی با این هویت یافت نشد؛ ابتدا باید حساب شما توسط دانشگاه ساخته شود.',
+                'message' => 'شمارهٔ دانشجویی این توکن به حساب دیگری تعلق دارد.',
+                'code' => 'samad_identity_conflict',
+            ], 409);
+        }
+
+        if ($user !== null && $user->student_number !== $identity->studentNumber) {
+            $activityLogger->log('samad.login.failed', $user, ['reason' => 'identity_conflict']);
+
+            return response()->json([
+                'message' => 'کد ملی این توکن به حساب دیگری تعلق دارد.',
+                'code' => 'samad_identity_conflict',
+            ], 409);
+        }
+
+        if ($user !== null && $user->role !== 'student') {
+            $activityLogger->log('samad.login.failed', $user, ['reason' => 'account_not_found']);
+
+            return response()->json([
+                'message' => 'حساب دانشجویی با این هویت یافت نشد.',
                 'code' => 'samad_account_not_found',
             ], 403);
+        }
+
+        $accountCreated = false;
+
+        if ($user === null) {
+            $user = User::query()->create([
+                'first_name' => $identity->firstName ?? 'دانشجو',
+                'last_name' => $identity->lastName ?? '',
+                'national_id' => $identity->nationalId,
+                'student_number' => $identity->studentNumber,
+                'role' => 'student',
+                'status' => 'active',
+                'approved_at' => now(),
+                'auth_source' => 'samad',
+            ]);
+            $accountCreated = true;
+            $activityLogger->log('samad.account.created', $user);
         }
 
         if ($user->status !== 'active') {
@@ -78,8 +118,11 @@ class SamadAuthenticationController extends Controller
         )->plainTextToken;
 
         $activityLogger->log('samad.login', $user);
+        $notifications->notifyLogin($user);
 
         return response()->json([
+            'message' => $accountCreated ? 'حساب دانشجویی ساخته شد و ورود با موفقیت انجام شد.' : 'ورود با موفقیت انجام شد.',
+            'account_created' => $accountCreated,
             'data' => new UserResource($user),
             'token' => $token,
             'token_type' => 'Bearer',

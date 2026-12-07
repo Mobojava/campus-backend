@@ -49,6 +49,23 @@ class StudentAccountPanelTest extends TestCase
         $this->assertStringNotContainsString('1234567891', json_encode($log->properties));
     }
 
+    public function test_students_are_created_with_evening_course_type_by_default(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ManageUsers::class)
+            ->callAction('create', data: [
+                'first_name' => 'مریم',
+                'last_name' => 'کریمی',
+                'national_id' => '1234567891',
+                'student_number' => '40123499',
+                'gender' => 'female',
+            ])
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('evening', User::query()->where('student_number', '40123499')->sole()->course_type);
+    }
+
     public function test_national_id_must_have_a_valid_check_digit_and_be_unique(): void
     {
         $this->actingAs(User::factory()->admin()->create());

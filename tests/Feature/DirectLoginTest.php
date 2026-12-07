@@ -15,6 +15,8 @@ class DirectLoginTest extends TestCase
 
     public function test_login_methods_report_direct_enabled_and_samad_disabled_by_default(): void
     {
+        config(['services.samad.enabled' => false]);
+
         $this->getJson('/api/auth/methods')
             ->assertOk()
             ->assertJsonPath('direct', true)
@@ -84,6 +86,7 @@ class DirectLoginTest extends TestCase
             'must_change_password' => true,
             'initial_password_expires_at' => now()->addDays(10),
         ]);
+        $this->enableNotificationsFor($user);
 
         $oldToken = $this->login($user->student_number, $user->national_id, 'Secret@123')
             ->assertOk()
