@@ -109,15 +109,6 @@ final class PermissionCatalog
                     'announcements.create' => 'ارسال اعلان',
                 ],
             ],
-            'app_updates' => [
-                'label' => 'به‌روزرسانی برنامه',
-                'permissions' => [
-                    'app_updates.view' => 'مشاهدهٔ درخواست‌های به‌روزرسانی',
-                    'app_updates.create' => 'ثبت درخواست به‌روزرسانی',
-                    'app_updates.update' => 'ویرایش درخواست به‌روزرسانی',
-                    'app_updates.delete' => 'حذف درخواست به‌روزرسانی',
-                ],
-            ],
             'app_releases' => [
                 'label' => 'نسخه‌های اپ',
                 'permissions' => [
@@ -257,7 +248,6 @@ final class PermissionCatalog
                     'reports.view',
                     'users.view', 'users.create', 'users.update', 'users.delete', 'users.approve', 'users.block', 'users.reset_password',
                     'announcements.view', 'announcements.create',
-                    'app_updates.view', 'app_updates.create', 'app_updates.update', 'app_updates.delete',
                     'app_releases.view', 'app_releases.create', 'app_releases.update',
                     'settings.view', 'settings.create', 'settings.update', 'settings.delete',
                     'categories.view', 'categories.create', 'categories.update', 'categories.delete',

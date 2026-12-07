@@ -18,6 +18,8 @@ class ActivityLogResource extends BaseResource
 {
     protected static ?string $model = ActivityLog::class;
 
+    protected static ?string $permissionPrefix = 'activity_logs';
+
     protected static string $modelLabelCode = '06440627062706AF0020064106390627064406CC062A';
 
     protected static string $pluralModelLabelCode = '06440627062706AF0020064106390627064406CC062A';
@@ -92,6 +94,16 @@ class ActivityLogResource extends BaseResource
             'student.import' => 'ایمپورت دانشجویان از اکسل',
             'app.update_requested' => 'ثبت نسخهٔ تازهٔ برنامه',
             'notification.sent' => 'ارسال اعلان',
+            'user_report.created' => 'ثبت گزارش تخلف',
+            'user_report.reviewed' => 'بررسی گزارش تخلف',
+            'admin.created' => 'افزودن مدیر',
+            'admin.updated' => 'ویرایش مدیر',
+            'admin.blocked' => 'مسدودسازی مدیر',
+            'admin.unblocked' => 'رفع مسدودی مدیر',
+            'admin.password_reset' => 'تغییر گذرواژهٔ مدیر',
+            'role.created' => 'ایجاد نقش دسترسی',
+            'role.updated' => 'ویرایش نقش دسترسی',
+            'role.deleted' => 'حذف نقش دسترسی',
         ][$action] ?? 'رویداد دیگر';
     }
 
@@ -104,6 +116,8 @@ class ActivityLogResource extends BaseResource
             'App\\Models\\GuestRequest' => 'درخواست مهمان',
             'App\\Models\\Notification' => 'اعلان',
             'App\\Models\\Announcement' => 'اطلاعیه',
+            'App\\Models\\UserReport' => 'گزارش تخلف',
+            'App\\Models\\Role' => 'نقش دسترسی',
             default => $subject ? 'موضوع دیگر' : '—',
         };
     }
@@ -122,10 +136,15 @@ class ActivityLogResource extends BaseResource
             'dormitory_id' => 'شناسهٔ خوابگاه',
             'type' => 'گونهٔ اعلان',
             'recipient_id' => 'شناسهٔ گیرنده',
+            'category' => 'نوع تخلف',
+            'location' => 'محل وقوع',
+            'roles' => 'نقش‌ها',
+            'permissions_count' => 'تعداد دسترسی',
             'file_name' => 'نام فایل',
             'new_count' => 'تعداد حساب جدید',
             'updated_count' => 'تعداد به‌روزرسانی',
             'error_count' => 'تعداد ردیف خطادار',
+            'name' => 'شناسه',
         ];
         $values = [
             'pending' => 'در انتظار بررسی',
@@ -136,10 +155,40 @@ class ActivityLogResource extends BaseResource
             'approved' => 'تأییدشده',
             'rejected' => 'ردشده',
             'disabled' => 'مسدود',
+            'in_review' => 'در حال بررسی',
+            'resolved' => 'رسیدگی‌شده',
+            'dismissed' => 'ردشده',
+            'cafeteria' => 'سلف غذا',
+            'sports_hall' => 'سالن ورزشی',
+            'dormitory' => 'خوابگاه',
+            'verbal_abuse' => 'فحاشی و توهین',
+            'disturbance' => 'ایجاد اختلال',
+            'vandalism' => 'آسیب عمدی به اموال',
+            'harassment' => 'مزاحمت',
+            'other' => 'سایر',
+            'super_admin' => 'مدیر کل',
+            'system_manager' => 'مدیر سامانه',
+            'student_services_manager' => 'مدیر خدمات دانشجویی',
+            'dormitory_guest_manager' => 'مدیر خوابگاه و مهمان',
+            'sports_manager' => 'مدیر ورزش',
+            'support_agent' => 'کارشناس پشتیبانی',
+            'complaint_officer' => 'مسئول رسیدگی به تخلفات',
+            'viewer' => 'بازبین',
         ];
 
         return collect($properties)
-            ->map(fn (mixed $value, string $key): string => ($labels[$key] ?? 'جزئیات').': '.(is_string($value) ? ($values[$value] ?? 'ثبت‌شده') : (is_scalar($value) ? (string) $value : 'ثبت‌شده')))
+            ->map(function (mixed $value, string $key) use ($labels, $values): string {
+                if (is_array($value)) {
+                    $items = array_map(
+                        fn (mixed $item): string => is_string($item) ? ($values[$item] ?? $item) : (is_scalar($item) ? (string) $item : 'ثبت‌شده'),
+                        $value,
+                    );
+
+                    return ($labels[$key] ?? 'جزئیات').': '.(filled($items) ? implode('، ', $items) : '—');
+                }
+
+                return ($labels[$key] ?? 'جزئیات').': '.(is_string($value) ? ($values[$value] ?? 'ثبت‌شده') : (is_scalar($value) ? (string) $value : 'ثبت‌شده'));
+            })
             ->implode('، ');
     }
 }
