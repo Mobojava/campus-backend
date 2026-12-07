@@ -23,15 +23,11 @@ class JalaliDate
     {
         $value = trim(PersianDigits::toEnglish((string) $value));
 
-        if (! preg_match('/^\d{4}\/\d{1,2}\/\d{1,2}$/', $value)) {
+        if (! preg_match('/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/', $value, $matches)) {
             return null;
         }
 
-        try {
-            return Carbon::instance(Jalalian::fromFormat('Y/m/d', $value)->toCarbon());
-        } catch (Throwable) {
-            return null;
-        }
+        return self::fromJalali(self::normalizeDate($matches).' 00:00');
     }
 
     /**
@@ -41,26 +37,45 @@ class JalaliDate
     {
         $value = trim(PersianDigits::toEnglish((string) $value));
 
-        if (! preg_match('/^(\d{4}\/\d{1,2}\/\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?$/', $value, $matches)) {
+        if (! preg_match('/^(\d{4})\/(\d{1,2})\/(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?$/', $value, $matches)) {
             return null;
         }
 
-        $hour = $matches[2] ?? '0';
-        $minute = $matches[3] ?? '0';
+        $hour = (int) ($matches[4] ?? 0);
+        $minute = (int) ($matches[5] ?? 0);
 
-        if ((int) $hour > 23 || (int) $minute > 59) {
+        if ($hour > 23 || $minute > 59) {
             return null;
         }
 
+        $carbon = self::fromJalali(self::normalizeDate($matches).sprintf(' %02d:%02d', $hour, $minute));
+
+        return $carbon?->setTimezone($timezone)->startOfMinute();
+    }
+
+    /**
+     * @param  array<int, string>  $matches
+     */
+    private static function normalizeDate(array $matches): string
+    {
+        return sprintf('%04d/%02d/%02d', (int) $matches[1], (int) $matches[2], (int) $matches[3]);
+    }
+
+    /**
+     * Parses "Y/m/d H:i" and rejects out-of-range dates that the calendar library silently normalizes.
+     */
+    private static function fromJalali(string $value): ?Carbon
+    {
         try {
-            $format = isset($matches[2]) ? 'Y/m/d H:i' : 'Y/m/d';
-            $input = isset($matches[2]) ? $matches[1].' '.$hour.':'.$minute : $matches[1];
-
-            return Carbon::instance(Jalalian::fromFormat($format, $input)->toCarbon())
-                ->setTimezone($timezone)
-                ->startOfMinute();
+            $carbon = Carbon::instance(Jalalian::fromFormat('Y/m/d H:i', $value)->toCarbon());
         } catch (Throwable) {
             return null;
         }
+
+        if (Jalalian::fromCarbon($carbon)->format('Y/m/d') !== substr($value, 0, 10)) {
+            return null;
+        }
+
+        return $carbon;
     }
 }
