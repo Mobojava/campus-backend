@@ -18,7 +18,8 @@ return new class extends Migration
             $table->string('national_id', 10)->unique();
             $table->string('student_number', 20)->unique();
             $table->string('phone', 15)->nullable();
-            $table->string('password');
+            $table->text('TOKEN')->nullable();
+            $table->string('password')->nullable();
             $table->enum('gender', ['male', 'female'])->default('male');
             $table->enum('role', ['student', 'admin'])->default('student');
             $table->enum('status', ['pending', 'active', 'rejected', 'disabled'])->default('pending')->index();
@@ -43,7 +44,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('users');
     }
