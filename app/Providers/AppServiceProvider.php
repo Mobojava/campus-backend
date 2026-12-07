@@ -52,12 +52,12 @@ class AppServiceProvider extends ServiceProvider
                 '/reservations|post' => ['national_id' => '0084575943', 'student_number' => '14030001', 'hall_slot_id' => 1, 'reserve_date' => '2030-01-15', 'team_size' => 2, 'note' => 'نمونه'],
                 '/reservations/{reservation}/cancel|post' => ['national_id' => '0084575943', 'student_number' => '14030001'],
                 '/guest-requests/status|post' => ['national_id' => '0084575943'],
-                '/guest-requests|post' => ['host_student_number' => '14030001', 'guest_first_name' => 'رضا', 'guest_last_name' => 'نمونه', 'guest_national_id' => '0084575943', 'guest_phone' => '09120000000', 'nights' => 1, 'arrival_date' => '2030-01-15'],
+                '/guest-requests|post' => ['host_student_number' => '14030001', 'guest_first_name' => 'رضا', 'guest_last_name' => 'نمونه', 'guest_national_id' => '0084575943', 'guest_phone' => '09120000000', 'dormitory_id' => 1, 'nights' => 1, 'arrival_date' => '2030-01-15'],
             ];
             $successExamples = [
                 '/captcha|get' => ['key' => 'کلید کپچا', 'image' => 'data:image/png;base64,...', 'expires_in' => 180],
                 '/login|post' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'must_change_password' => false, 'capabilities' => ['can_use_self' => false, 'can_use_dorm' => false, 'samad_linked' => false, 'must_change_password' => false]], 'token' => '1|نمونه‌توکن', 'token_type' => 'Bearer', 'must_change_password' => false],
-                '/auth/samad|post' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'must_change_password' => false, 'capabilities' => ['can_use_self' => true, 'can_use_dorm' => true, 'samad_linked' => true, 'must_change_password' => false]], 'token' => '1|sample-token', 'token_type' => 'Bearer', 'must_change_password' => false],
+                '/auth/samad|post' => ['message' => 'ورود با موفقیت انجام شد.', 'account_created' => false, 'data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'must_change_password' => false, 'capabilities' => ['can_use_self' => true, 'can_use_dorm' => true, 'samad_linked' => true, 'must_change_password' => false]], 'token' => '1|sample-token', 'token_type' => 'Bearer', 'must_change_password' => false],
                 '/logout|post' => ['message' => 'با موفقیت خارج شدید.'],
                 '/me|get' => ['data' => ['id' => 1, 'first_name' => 'علی', 'last_name' => 'نمونه', 'status' => 'active']],
                 '/categories|get' => ['data' => [['id' => 1, 'name' => 'آموزشی', 'children' => []]]],
@@ -74,12 +74,14 @@ class AppServiceProvider extends ServiceProvider
                 '/reservations/{reservation}/cancel|post' => ['data' => ['id' => 1, 'is_active' => null]],
                 '/guest-requests|get' => ['data' => [], 'meta' => ['current_page' => 1, 'per_page' => 15]],
                 '/guest-requests|post' => ['data' => ['id' => 1, 'status' => 'pending', 'nights' => 1]],
+                '/dormitories|get' => ['generated_at' => '2026-12-06T09:00:00+03:30', 'timezone' => 'Asia/Tehran', 'window' => ['from' => '2026-12-06', 'to' => '2026-12-12', 'days' => 7], 'data' => [['id' => 1, 'name' => 'خوابگاه پسرانه ۱', 'capacity' => 10, 'availability' => [['date' => '2026-12-06', 'weekday_label' => 'شنبه', 'occupied' => 2, 'remaining' => 8, 'is_full' => false]]]]],
+                '/dormitories/{dormitory}/availability|get' => ['dormitory' => ['id' => 1, 'name' => 'خوابگاه پسرانه ۱', 'capacity' => 10], 'window' => ['from' => '2026-12-06', 'to' => '2026-12-12', 'days' => 7], 'date' => '2026-12-06', 'weekday_label' => 'شنبه', 'occupied' => 2, 'remaining' => 8, 'is_full' => false],
                 '/guest-requests/status|post' => ['data' => [['id' => 42, 'arrival_date' => '2030-01-15', 'nights' => 2, 'status' => 'rejected', 'admin_note' => 'علت رد: اطلاعات درخواست نیاز به اصلاح دارد.', 'assignment' => ['note' => 'یادداشت مسئول تخصیص', 'images' => [['id' => 7, 'url' => 'https://example.test/storage/attachments/guest-request.jpg', 'mime_type' => 'image/jpeg', 'size' => 245760]]]]], 'links' => ['first' => '...', 'last' => '...', 'prev' => null, 'next' => null], 'meta' => ['current_page' => 1, 'per_page' => 15, 'total' => 1]],
                 '/notifications|get' => ['items' => [['id' => 12, 'type' => 'ticket_replied', 'title' => 'پاسخ جدید برای تیکت شما', 'body' => 'برای تیکت شما پاسخ تازه‌ای ثبت شد. برای مشاهده به برنامه مراجعه کنید.', 'data' => ['ticket_id' => 5], 'is_read' => false, 'created_at' => '2026-11-26T10:30:00+03:30']], 'unread_count' => 1, 'latest_id' => 12],
                 '/notifications/unread-count|get' => ['unread_count' => 1],
                 '/notifications/{notification}/read|post' => ['message' => 'اعلان خوانده‌شده علامت‌گذاری شد.', 'data' => ['id' => 12, 'type' => 'ticket_replied', 'title' => 'پاسخ جدید برای تیکت شما', 'body' => 'برای تیکت شما پاسخ تازه‌ای ثبت شد. برای مشاهده به برنامه مراجعه کنید.', 'data' => ['ticket_id' => 5], 'is_read' => true, 'created_at' => '2026-11-26T10:30:00+03:30'], 'unread_count' => 0],
                 '/notifications/read-all|post' => ['message' => 'همهٔ اعلان‌ها خوانده‌شده علامت‌گذاری شدند.', 'updated_count' => 3],
-                '/app/version|get' => ['data' => ['current_version' => '2.3.0', 'app_latest_version' => '2.4.0', 'app_min_version' => null, 'update_available' => true, 'update_required' => false, 'description' => 'بهبودها و اصلاحات این نسخه', 'published_at' => '2030-01-01T09:00:00+00:00', 'mandatory_at' => '2030-01-04T09:00:00+00:00', 'app_download_url' => 'https://example.test/app', 'latest_version_code' => 24, 'latest_version_name' => '2.4.0', 'min_required_version_code' => 20, 'release_notes' => 'بهبودها و اصلاحات این نسخه', 'apk_size' => 24576000, 'apk_sha256' => '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef', 'download_url' => 'https://example.test/api/app/download/24', 'is_mandatory' => false]],
+                '/app/version|get' => ['data' => ['current_version' => '2.3.0', 'app_latest_version' => '2.4.0', 'app_min_version' => null, 'update_available' => true, 'update_required' => false, 'description' => 'بهبودها و اصلاحات این نسخه', 'published_at' => '2030-01-01T09:00:00+00:00', 'mandatory_at' => '2030-01-04T09:00:00+00:00', 'app_download_url' => 'https://example.test/app', 'latest_version_code' => 24, 'latest_version_name' => '2.4.0', 'min_required_version_code' => 20, 'release_notes' => 'بهبودها و اصلاحات این نسخه', 'apk_size' => 24576000, 'apk_sha256' => '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef', 'download_url' => 'https://example.test/api/app/download/24', 'external_download_url' => 'https://example.test/app', 'is_mandatory' => false]],
             ];
 
             $addResponse = static function (Operation $operation, int $status, string $description): void {
@@ -126,6 +128,7 @@ class AppServiceProvider extends ServiceProvider
                     }
                     $isPublic = in_array($route, ['/captcha', '/login', '/app/version', '/auth/samad'], true)
                         || str_starts_with($route, '/app/download')
+                        || str_starts_with($route, '/dormitories')
                         || in_array($route, ['/halls', '/halls/{hall}/slots', '/reservations', '/reservations/{reservation}/cancel'], true)
                         || str_starts_with($route, '/tickets')
                         || (in_array($route, ['/guest-requests', '/guest-requests/status'], true) && $method === 'post');
@@ -159,6 +162,7 @@ class AppServiceProvider extends ServiceProvider
 
                     $hasValidation = str_starts_with($route, '/tickets')
                         || (in_array($route, ['/halls/{hall}/slots', '/halls/{hall}/availability'], true) && $method === 'get')
+                        || ($route === '/dormitories/{dormitory}/availability' && $method === 'get')
                         || ($route === '/reservations' && $method === 'get')
                         || ($route === '/notifications' && $method === 'get')
                         || ($route === '/auth/samad' && $method === 'post')
@@ -169,8 +173,10 @@ class AppServiceProvider extends ServiceProvider
                     }
 
                     if ($route === '/auth/samad' && $method === 'post') {
+                        $addResponse($operation, 404, 'ورود با ساماد در این سرور غیرفعال است.');
                         $addResponse($operation, 401, 'اثبات هویت سماد تأیید نشد.');
-                        $addResponse($operation, 403, 'حسابی با این هویت یافت نشد یا فعال نیست؛ حساب جدید از این مسیر ساخته نمی‌شود.');
+                        $addResponse($operation, 403, 'حساب کاربری فعال نیست.');
+                        $addResponse($operation, 409, 'کد ملی یا شمارهٔ دانشجویی با حساب دیگری تداخل دارد.');
                     }
 
                     if (($route === '/captcha' && $method === 'get')
@@ -178,6 +184,7 @@ class AppServiceProvider extends ServiceProvider
                         || $route === '/app/version'
                         || str_starts_with($route, '/app/download')
                         || str_starts_with($route, '/tickets')
+                        || str_starts_with($route, '/dormitories')
                         || str_starts_with($route, '/notifications')
                         || ($method === 'post' && $route === '/login')) {
                         $addResponse($operation, 429, 'محدودیت تعداد درخواست‌ها رد شده است.');
@@ -194,6 +201,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by($request->ip()),
             Limit::perHour(20)->by($request->ip()),
         ]);
+        RateLimiter::for('guest-request', fn (Request $request): array => [
+            Limit::perMinute(5)->by($request->ip()),
+            Limit::perHour(20)->by($request->ip()),
+        ]);
+        RateLimiter::for('guest-availability', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip()));
         RateLimiter::for('ticket-access', fn (Request $request): array => [
             Limit::perMinute(30)->by($request->ip()),
             Limit::perHour(300)->by($request->ip()),

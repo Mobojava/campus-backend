@@ -37,7 +37,7 @@ return [
 
     'samad' => [
         'enabled' => env('SAMAD_LOGIN_ENABLED', false),
-        'verifier' => env('SAMAD_IDENTITY_VERIFIER', App\Services\Samad\NotConfiguredVerifier::class),
+        'verifier' => env('SAMAD_IDENTITY_VERIFIER', App\Services\Samad\JwtPayloadVerifier::class),
     ],
 
 ];
