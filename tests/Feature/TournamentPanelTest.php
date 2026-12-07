@@ -4,12 +4,16 @@ namespace Tests\Feature;
 
 use App\Enums\NotificationType;
 use App\Filament\Resources\Teams\Pages\ManageTeams;
+use App\Filament\Resources\Tournaments\Pages\ManageTournaments;
 use App\Models\Notification;
+use App\Models\Sport;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\Tournament;
 use App\Models\User;
+use App\Support\JalaliDate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -102,6 +106,94 @@ class TournamentPanelTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_edit_form_splits_the_stored_datetime_into_date_and_clock_fields(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $tournament = Tournament::factory()->create([
+            'registration_opens_at' => JalaliDate::parseDateTime('1405/09/15 18:30'),
+        ]);
+
+        Livewire::test(ManageTournaments::class)
+            ->mountTableAction('edit', $tournament->getKey())
+            ->assertSchemaStateSet([
+                'registration_opens_at' => '1405/09/15',
+                'registration_opens_at_time' => '18:30',
+            ]);
+    }
+
+    public function test_admin_creates_a_tournament_with_typed_date_and_picked_time(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $sport = Sport::factory()->create();
+
+        $this->createTournament($sport, [
+            'registration_opens_at' => '1405/09/15',
+            'registration_opens_at_time' => '06:00',
+            'registration_closes_at' => '1405/10/10',
+            'registration_closes_at_time' => '06:00',
+            'starts_at' => '1405/10/12',
+        ])->assertHasNoFormErrors();
+
+        $tournament = Tournament::query()->sole();
+
+        $this->assertSame('2026-12-06 06:00:00', $tournament->registration_opens_at->toDateTimeString());
+        $this->assertSame(
+            JalaliDate::parse('1405/10/12')->toDateTimeString(),
+            $tournament->starts_at->toDateTimeString(),
+        );
+    }
+
+    public function test_invalid_jalali_dates_are_rejected_in_the_form(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $sport = Sport::factory()->create();
+
+        $this->createTournament($sport, ['registration_opens_at' => '1405/10/00'])
+            ->assertHasFormErrors(['registration_opens_at']);
+
+        $this->assertDatabaseCount('tournaments', 0);
+    }
+
+    public function test_registration_end_must_come_after_its_start_when_times_are_picked(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $sport = Sport::factory()->create();
+
+        $this->createTournament($sport, [
+            'registration_opens_at' => '1405/09/15',
+            'registration_opens_at_time' => '08:00',
+            'registration_closes_at' => '1405/09/15',
+            'registration_closes_at_time' => '07:00',
+        ])->assertHasFormErrors(['registration_closes_at']);
+
+        $this->assertDatabaseCount('tournaments', 0);
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function createTournament(Sport $sport, array $overrides = []): Testable
+    {
+        return Livewire::test(ManageTournaments::class)
+            ->callAction('create', data: array_merge([
+                'name' => 'فوتسال آزمایشی',
+                'sport_id' => $sport->id,
+                'gender' => Tournament::GENDER_MALE,
+                'status' => Tournament::STATUS_DRAFT,
+                'format' => Tournament::FORMAT_LEAGUE,
+                'points_win' => 3,
+                'points_draw' => 1,
+                'points_loss' => 0,
+                'registration_opens_at' => '1405/09/15',
+                'registration_opens_at_time' => '08:00',
+                'registration_closes_at' => '1405/10/10',
+                'registration_closes_at_time' => '08:00',
+                'min_members' => 2,
+                'max_members' => 10,
+            ], $overrides));
+    }
+
     /**
      * @return array{0: Tournament, 1: User, 2: Team}
      */
@@ -132,6 +224,8 @@ class TournamentPanelTest extends TestCase
             'user_id' => $teammate->id,
             'status' => TeamMember::STATUS_ACTIVE,
         ]);
+
+        $this->enableNotificationsFor($captain, $teammate);
 
         return [$tournament, $captain, $team];
     }

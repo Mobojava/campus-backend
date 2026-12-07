@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\TeamMemberStoreRequest;
 use App\Http\Requests\Api\TeamUpdateRequest;
 use App\Http\Requests\Api\TournamentTeamStoreRequest;
+use App\Http\Resources\Api\PublicTeamResource;
 use App\Http\Resources\Api\TeamInvitationResource;
 use App\Http\Resources\Api\TeamResource;
 use App\Http\Resources\Api\TeamSummaryResource;
@@ -40,6 +41,30 @@ class TeamController extends Controller
         abort_unless($team->isVisibleTo($request->user()), 404);
 
         return new TeamResource($this->loadTeam($team));
+    }
+
+    /** ترکیب تیم تأییدشدهٔ مسابقه برای همهٔ دانشجویان؛ فقط نام اعضای فعال و بدون شمارهٔ دانشجویی. */
+    public function roster(Tournament $tournament, Team $team): PublicTeamResource
+    {
+        abort_if($team->tournament_id !== $tournament->id, 404);
+        abort_unless($team->status === Team::STATUS_APPROVED, 404);
+
+        $team->load('tournament');
+        $team->setRelation(
+            'members',
+            $team->members()
+                ->where('status', TeamMember::STATUS_ACTIVE)
+                ->where('is_active', true)
+                ->with('user')
+                ->get()
+                ->sortBy([
+                    ['role', 'asc'],
+                    ['id', 'asc'],
+                ])
+                ->values(),
+        );
+
+        return new PublicTeamResource($team);
     }
 
     /** فهرست تیم‌های کاربر جاری (سرگروهی یا عضویت). */

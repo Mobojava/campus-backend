@@ -62,6 +62,7 @@ class TournamentApiTest extends TestCase
         $captain = $this->student();
         $first = $this->student();
         $second = $this->student();
+        $this->enableNotificationsFor($first, $second);
 
         $response = $this->actingAs($captain)->postJson("/api/tournaments/{$tournament->id}/teams", [
             'name' => 'شیرهای نیشابور',
@@ -157,6 +158,7 @@ class TournamentApiTest extends TestCase
         $tournament = Tournament::factory()->create(['min_members' => 2]);
         $captain = $this->student();
         $invitee = $this->student();
+        $this->enableNotificationsFor($captain);
         $team = $this->createTeam($tournament, $captain, 'تیم ناقص', [$invitee->student_number]);
 
         $this->actingAs($captain)
@@ -194,6 +196,7 @@ class TournamentApiTest extends TestCase
         $tournament = Tournament::factory()->create();
         $captain = $this->student();
         $invitee = $this->student();
+        $this->enableNotificationsFor($captain);
         $team = $this->createTeam($tournament, $captain, 'تیم دعوت', [$invitee->student_number]);
         $member = $team->members()->where('user_id', $invitee->id)->sole();
 
@@ -282,6 +285,7 @@ class TournamentApiTest extends TestCase
         [$tournament, $captain, $team] = $this->approvedTeamWithTwoMembers();
         $member = $team->members()->where('user_id', '!=', $captain->id)->sole();
         $captainRow = $team->members()->where('user_id', $captain->id)->sole();
+        $this->enableNotificationsFor($member->user);
 
         $this->actingAs($captain)
             ->deleteJson("/api/teams/{$team->id}/members/{$captainRow->id}", ['reason' => 'دلیل'])

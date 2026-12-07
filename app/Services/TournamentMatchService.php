@@ -178,7 +178,8 @@ class TournamentMatchService
         User $admin,
         ?int $winnerTeamId = null,
     ): TournamentMatch {
-        $match->loadMissing(['tournament.sport', 'teamA', 'teamB', 'nextMatch']);
+        $match->loadMissing(['tournament.sport', 'nextMatch']);
+        $match->load(['teamA', 'teamB']);
         $tournament = $match->tournament;
 
         if ($match->status === TournamentMatch::STATUS_CANCELLED) {

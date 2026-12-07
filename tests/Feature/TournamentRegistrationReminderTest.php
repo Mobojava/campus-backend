@@ -51,6 +51,7 @@ class TournamentRegistrationReminderTest extends TestCase
     private function captainWithTeam(Tournament $tournament, string $status): User
     {
         $captain = User::factory()->create(['gender' => $tournament->gender]);
+        $this->enableNotificationsFor($captain);
 
         Team::factory()->create([
             'tournament_id' => $tournament->id,

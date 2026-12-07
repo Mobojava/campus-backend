@@ -329,6 +329,13 @@ class TournamentMatchTest extends TestCase
             ]);
         }
 
+        $this->enableNotificationsFor(
+            ...User::query()
+                ->whereIn('id', TeamMember::query()->whereIn('team_id', [$a->id, $b->id])->pluck('user_id'))
+                ->get()
+                ->all(),
+        );
+
         $admin = $this->admin();
         $service = app(TournamentMatchService::class);
         $service->buildSchedule($tournament, Tournament::FORMAT_LEAGUE, false, 'random', $admin);
@@ -398,6 +405,25 @@ class TournamentMatchTest extends TestCase
             ->assertSet('schedulePreview', null);
 
         $this->assertSame(6, $tournament->matches()->count());
+    }
+
+    public function test_panel_edit_action_combines_typed_date_with_the_picked_time(): void
+    {
+        $tournament = Tournament::factory()->create();
+        $match = TournamentMatch::factory()->create([
+            'tournament_id' => $tournament->id,
+            'scheduled_at' => null,
+        ]);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(TournamentMatches::class, ['record' => $tournament->getKey()])
+            ->callTableAction('editMatch', $match, data: [
+                'scheduled_at' => '1405/10/10',
+                'scheduled_at_time' => '18:00',
+            ]);
+
+        $this->assertSame('2026-12-31 18:00:00', $match->fresh()->scheduled_at->toDateTimeString());
     }
 
     /**
