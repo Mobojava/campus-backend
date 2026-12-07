@@ -20,9 +20,10 @@ class TicketAuthorizationTest extends TestCase
         Ticket::create(['user_id' => $user->id, 'category_id' => $category->id, 'type' => 'problem', 'title' => 'Mine', 'body' => 'Body']);
         $otherTicket = Ticket::create(['user_id' => $other->id, 'category_id' => $category->id, 'type' => 'problem', 'title' => 'Other', 'body' => 'Body']);
 
-        $this->actingAs($user, 'sanctum')->getJson('/api/tickets')
+        $identity = ['national_id' => $user->national_id, 'student_number' => $user->student_number];
+        $this->getJson('/api/tickets?'.http_build_query($identity))
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'Mine');
-        $this->getJson('/api/tickets/'.$otherTicket->id)->assertForbidden();
+        $this->getJson('/api/tickets/'.$otherTicket->id.'?'.http_build_query($identity))->assertNotFound();
     }
 
     public function test_closed_tickets_reject_new_replies(): void
@@ -37,8 +38,12 @@ class TicketAuthorizationTest extends TestCase
             'status' => 'closed',
         ]);
 
-        $this->actingAs($user, 'sanctum')->postJson('/api/tickets/'.$ticket->id.'/replies', ['body' => 'Late reply'])
-            ->assertForbidden();
+        $this->postJson('/api/tickets/'.$ticket->id.'/replies', [
+            'national_id' => $user->national_id,
+            'student_number' => $user->student_number,
+            'body' => 'Late reply',
+        ])
+            ->assertConflict();
         $this->assertDatabaseCount('ticket_replies', 0);
     }
 }
