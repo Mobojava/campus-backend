@@ -41,6 +41,17 @@ class Notification extends Model
         return $query->whereNull('read_at');
     }
 
+    public function scopeWithinRetention(Builder $query): Builder
+    {
+        $days = NotificationSettings::retentionDays();
+
+        if ($days === 0) {
+            return $query;
+        }
+
+        return $query->where('created_at', '>=', now()->subDays($days));
+    }
+
     public function prunable(): Builder
     {
         $days = NotificationSettings::retentionDays();
@@ -50,7 +61,6 @@ class Notification extends Model
         }
 
         return static::query()
-            ->unread()
             ->where('created_at', '<', now()->subDays($days));
     }
 }

@@ -22,6 +22,7 @@ class AnnouncementPanelTest extends TestCase
         $admin = $this->admin();
         $first = User::factory()->create();
         $second = User::factory()->create();
+        $this->enableNotificationsFor($first, $second);
         User::factory()->create(['status' => 'disabled']);
         User::factory()->pending()->create();
 
@@ -62,6 +63,7 @@ class AnnouncementPanelTest extends TestCase
     {
         $admin = $this->admin();
         $chosen = User::factory()->create();
+        $this->enableNotificationsFor($chosen);
         User::factory()->create();
         $disabled = User::factory()->create(['status' => 'disabled']);
 
@@ -123,6 +125,6 @@ class AnnouncementPanelTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        return User::factory()->admin()->create();
     }
 }

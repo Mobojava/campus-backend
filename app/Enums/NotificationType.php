@@ -20,6 +20,8 @@ enum NotificationType: string
     case MatchTimeChanged = 'match_time_changed';
     case MatchResultRecorded = 'match_result_recorded';
     case PasswordChanged = 'password_changed';
+    case LoginAlert = 'login_alert';
+    case LogoutAlert = 'logout_alert';
 
     public function label(): string
     {
@@ -40,6 +42,8 @@ enum NotificationType: string
             self::MatchTimeChanged => 'تغییر زمان بازی',
             self::MatchResultRecorded => 'ثبت نتیجهٔ بازی',
             self::PasswordChanged => 'تغییر گذرواژه',
+            self::LoginAlert => 'ورود به حساب',
+            self::LogoutAlert => 'خروج از حساب',
         };
     }
 }

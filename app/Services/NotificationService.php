@@ -6,6 +6,7 @@ use App\Contracts\NotificationChannel;
 use App\Enums\NotificationType;
 use App\Models\GuestRequest;
 use App\Models\Notification;
+use App\Models\NotificationPreference;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\Ticket;
@@ -13,6 +14,7 @@ use App\Models\Tournament;
 use App\Models\TournamentMatch;
 use App\Models\User;
 use App\Support\JalaliDate;
+use App\Support\NotificationSettings;
 
 class NotificationService
 {
@@ -22,7 +24,11 @@ class NotificationService
         string $title,
         string $body,
         array $data = [],
-    ): Notification {
+    ): ?Notification {
+        if (! NotificationPreference::isEnabled($recipient, $type)) {
+            return null;
+        }
+
         $notification = Notification::create([
             'user_id' => $recipient->id,
             'type' => $type,
@@ -100,6 +106,44 @@ class NotificationService
             'به‌روزرسانی درخواست میهمانی',
             $body,
             ['guest_request_id' => $guestRequest->id],
+        );
+    }
+
+    public function notifyLogin(User $user): void
+    {
+        // Fallback cleanup so expired notifications go even when the scheduler is not running.
+        $this->pruneExpiredFor($user);
+
+        $this->send(
+            $user,
+            NotificationType::LoginAlert,
+            'ورود به حساب',
+            'ورود به حساب شما انجام شد. اگر این ورود را انجام نداده‌اید، گذرواژهٔ خود را تغییر دهید.',
+            ['event' => 'login'],
+        );
+    }
+
+    private function pruneExpiredFor(User $user): void
+    {
+        $days = NotificationSettings::retentionDays();
+
+        if ($days === 0) {
+            return;
+        }
+
+        $user->notifications()
+            ->where('created_at', '<', now()->subDays($days))
+            ->delete();
+    }
+
+    public function notifyLogout(User $user): void
+    {
+        $this->send(
+            $user,
+            NotificationType::LogoutAlert,
+            'خروج از حساب',
+            'از حساب کاربری شما خارج شد.',
+            ['event' => 'logout'],
         );
     }
 

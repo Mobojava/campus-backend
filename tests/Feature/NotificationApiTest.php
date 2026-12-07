@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\NotificationType;
 use App\Models\Notification;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -75,6 +76,41 @@ class NotificationApiTest extends TestCase
             ->getJson('/api/notifications/unread-count')
             ->assertOk()
             ->assertExactJson(['unread_count' => 2]);
+    }
+
+    public function test_expired_notifications_are_hidden_from_the_api_before_pruning(): void
+    {
+        Setting::query()->updateOrCreate(
+            ['key' => 'notification_retention_days'],
+            ['value' => '1'],
+        );
+
+        $user = User::factory()->create();
+
+        $expired = Notification::factory()->for($user)->create();
+        $expired->forceFill(['created_at' => now()->subHours(25)])->save();
+
+        $recent = Notification::factory()->for($user)->create();
+
+        $this->actingAs($user)
+            ->getJson('/api/notifications')
+            ->assertOk()
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.id', $recent->id)
+            ->assertJsonPath('unread_count', 1)
+            ->assertJsonPath('latest_id', $recent->id);
+
+        $this->actingAs($user)
+            ->getJson('/api/notifications/unread-count')
+            ->assertOk()
+            ->assertExactJson(['unread_count' => 1]);
+
+        $this->actingAs($user)
+            ->postJson('/api/notifications/read-all')
+            ->assertOk()
+            ->assertJsonPath('updated_count', 1);
+
+        $this->assertNull($expired->fresh()->read_at);
     }
 
     public function test_user_can_mark_their_notification_as_read(): void

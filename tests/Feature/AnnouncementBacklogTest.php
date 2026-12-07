@@ -20,6 +20,7 @@ class AnnouncementBacklogTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $existing = User::factory()->create();
+        $this->enableNotificationsFor($existing);
         $announcements = app(AnnouncementService::class);
 
         $first = $announcements->send($admin, 'اطلاعیهٔ اول', 'متن اطلاعیهٔ اول.', 'all');
@@ -40,6 +41,9 @@ class AnnouncementBacklogTest extends TestCase
             ->assertHasNoFormErrors();
 
         $newStudent = User::query()->where('student_number', 'STU-2001')->sole();
+        $this->assertCount(0, $newStudent->notifications()->get());
+        $this->enableNotificationsFor($newStudent);
+        $this->assertSame(2, $announcements->deliverBacklogTo($newStudent));
         $notifications = $newStudent->notifications()->orderBy('id')->get();
 
         $this->assertCount(2, $notifications);
@@ -74,6 +78,7 @@ class AnnouncementBacklogTest extends TestCase
         $admin = User::factory()->admin()->create();
         $student = User::factory()->create();
         $pending = User::factory()->pending()->create();
+        $this->enableNotificationsFor($student);
         $announcements = app(AnnouncementService::class);
 
         $announcements->send($admin, 'اطلاعیهٔ همگانی', 'متن اطلاعیهٔ همگانی.', 'all');

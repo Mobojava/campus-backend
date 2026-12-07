@@ -25,18 +25,18 @@ class NotificationController extends Controller
         $afterId = $request->validated('after_id');
         $limit = (int) ($request->validated('limit') ?? 20);
 
-        $query = $user->notifications()->orderByDesc('id');
+        $query = $user->notifications()->withinRetention()->orderByDesc('id');
 
         if ($afterId !== null) {
             $query->where('id', '>', $afterId);
         }
 
         $notifications = $query->limit($limit)->get();
-        $latestId = $user->notifications()->max('id');
+        $latestId = $user->notifications()->withinRetention()->max('id');
 
         return response()->json([
             'items' => NotificationResource::collection($notifications),
-            'unread_count' => $user->notifications()->unread()->count(),
+            'unread_count' => $user->notifications()->withinRetention()->unread()->count(),
             'latest_id' => $latestId === null ? null : (int) $latestId,
         ]);
     }
@@ -45,7 +45,7 @@ class NotificationController extends Controller
     public function unreadCount(Request $request): JsonResponse
     {
         return response()->json([
-            'unread_count' => $request->user()->notifications()->unread()->count(),
+            'unread_count' => $request->user()->notifications()->withinRetention()->unread()->count(),
         ]);
     }
 
@@ -61,14 +61,14 @@ class NotificationController extends Controller
         return response()->json([
             'message' => 'اعلان خوانده‌شده علامت‌گذاری شد.',
             'data' => new NotificationResource($notification),
-            'unread_count' => $request->user()->notifications()->unread()->count(),
+            'unread_count' => $request->user()->notifications()->withinRetention()->unread()->count(),
         ]);
     }
 
     /** علامت‌گذاری همهٔ اعلان‌های خوانده‌نشدهٔ کاربر به‌عنوان خوانده‌شده. */
     public function markAllRead(Request $request): JsonResponse
     {
-        $updated = $request->user()->notifications()->unread()->update(['read_at' => now()]);
+        $updated = $request->user()->notifications()->withinRetention()->unread()->update(['read_at' => now()]);
 
         return response()->json([
             'message' => 'همهٔ اعلان‌ها خوانده‌شده علامت‌گذاری شدند.',

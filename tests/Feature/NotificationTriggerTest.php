@@ -25,6 +25,7 @@ class NotificationTriggerTest extends TestCase
     {
         $admin = $this->admin();
         $student = User::factory()->create();
+        $this->enableNotificationsFor($student);
         $ticket = $this->ticketFor($student);
 
         $this->actingAs($admin);
@@ -48,6 +49,7 @@ class NotificationTriggerTest extends TestCase
     {
         $admin = $this->admin();
         $student = User::factory()->create();
+        $this->enableNotificationsFor($student);
         $ticket = $this->ticketFor($student);
 
         $this->actingAs($admin);
@@ -66,6 +68,7 @@ class NotificationTriggerTest extends TestCase
     {
         $admin = $this->admin();
         $host = User::factory()->create();
+        $this->enableNotificationsFor($host);
         $guestRequest = $this->guestRequest($host);
         $dormitory = Dormitory::create(['name' => 'خوابگاه نمونه', 'gender' => 'male', 'is_active' => true]);
 
@@ -89,6 +92,7 @@ class NotificationTriggerTest extends TestCase
     {
         $admin = $this->admin();
         $host = User::factory()->create();
+        $this->enableNotificationsFor($host);
         $guestRequest = $this->guestRequest($host);
 
         $this->actingAs($admin);
@@ -109,6 +113,7 @@ class NotificationTriggerTest extends TestCase
     {
         $admin = $this->admin();
         $host = User::factory()->create();
+        $this->enableNotificationsFor($host);
         $guestRequest = $this->guestRequest($host);
         $guestRequest->update(['status' => 'assigned']);
         $guestRequest->assignment()->create([
@@ -151,6 +156,7 @@ class NotificationTriggerTest extends TestCase
     {
         $admin = $this->admin();
         $student = User::factory()->create();
+        $this->enableNotificationsFor($student);
         $ticket = $this->ticketFor($student);
 
         $this->actingAs($admin);
@@ -171,7 +177,7 @@ class NotificationTriggerTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        return User::factory()->admin()->create();
     }
 
     private function ticketFor(User $student): Ticket
