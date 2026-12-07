@@ -2,17 +2,23 @@
 
 این سند قرارداد سرور برای انتشار فایل APK و به‌روزرسانی خودکار اپ اندروید را توضیح می‌دهد.
 
-- آخرین به‌روزرسانی: ۲۰۲۶-۱۱-۲۸
-- مسیرهای قدیمی `GET /api/app/version` و کلیدهای تنظیمات `app_min_version` و `app_download_url` حذف نشده‌اند و اپ‌های نصب‌شدهٔ قبلی بدون تغییر کار می‌کنند.
+- آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۰۶
+- مسیرهای `GET /api/app/version` و `GET /api/app/download/{version_code}` و کلیدهای قدیمی پاسخ حذف نشده‌اند و اپ‌های نصب‌شدهٔ قبلی بدون تغییر کار می‌کنند. کلیدهای قدیمی حالا از آخرین نسخهٔ فعال `AppRelease` مشتق می‌شوند.
+- ماژول «درخواست‌های به‌روزرسانی» (مدل `AppUpdate`، جدول `app_updates`، صفحهٔ پنل و مجوزهای `app_updates.*`) در این تاریخ به‌طور کامل حذف شده است. تنها منبع به‌روزرسانی، بخش «نسخه‌های برنامه» است.
+- کلید تازهٔ `external_download_url` نشانی دانلود جایگزین (اختیاری، `https`) را برمی‌گرداند.
 - پاسخ‌های نمونه در این سند با دادهٔ ساختگی گرفته شده‌اند. هیچ رمز، توکن یا هویت واقعی در سند نیست.
 - قرارداد ماشین‌خوان همین مسیرها در `docs/openapi.json` و صفحهٔ مستندات `GET /docs/api` موجود است.
+- وضعیت فعلی پیاده‌سازی و راهنمای عیب‌یابی «دیالوگ به‌روزرسانی نمایش داده نمی‌شود» در `docs/ANDROID_UPDATE_AGENT_HANDOFF.md` آمده است.
 
 ## ۱. جریان به‌روزرسانی
 
 1. اپ در شروع یا بازگشت به برنامه، `GET /api/app/version?current_version=<نسخهٔ نصب‌شده>` را صدا می‌زند.
 2. اگر `latest_version_code` بزرگ‌تر از `version_code` نصب‌شده باشد، نسخهٔ تازه وجود دارد.
 3. اگر `min_required_version_code` بزرگ‌تر از نسخهٔ نصب‌شده باشد، به‌روزرسانی اجباری است و اپ باید تا نصب نسخهٔ تازه اجازهٔ ادامهٔ کار را ندهد.
-4. اپ فایل را از `download_url` می‌گیرد، اندازه و SHA-256 را بررسی می‌کند و سپس نصب را به سیستم می‌سپارد.
+4. اپ فوراً دیالوگ به‌روزرسانی را با **دو گزینه** نمایش می‌دهد:
+   - **به‌روزرسانی در برنامه**: فایل از `download_url` دانلود می‌شود؛ درصد پیشرفت، اندازه و SHA-256 بررسی و سپس نسخهٔ تازه نصب می‌شود.
+   - **دانلود مستقیم**: همان `download_url` با `Intent(Intent.ACTION_VIEW)` در مرورگر باز می‌شود تا کاربر فایل را دانلود و دستی نصب کند.
+   اگر به‌روزرسانی اجباری باشد، کارت به‌صورت تمام‌صفحه و غیرقابل‌رد نمایش داده می‌شود و فقط همین دو گزینه در دسترس است.
 5. نسخهٔ غیرفعال یا حذف‌شده در API دیده نمی‌شود. نسخه‌ها در پنل حذف نمی‌شوند؛ فقط غیرفعال می‌شوند.
 
 ## ۲. اطلاعات نسخه
@@ -37,7 +43,7 @@ Accept: application/json
     "description": "نسخهٔ تازه با اصلاح خطاهای رزرو سالن",
     "published_at": "2026-11-28T10:30:00+03:30",
     "mandatory_at": "2026-12-01T10:30:00+03:30",
-    "app_download_url": "https://campus.example.ac.ir/app.apk",
+    "app_download_url": "https://cafebazaar.ir/app/ir.arad.student",
     "latest_version_code": 24,
     "latest_version_name": "2.4.0",
     "min_required_version_code": 20,
@@ -45,6 +51,7 @@ Accept: application/json
     "apk_size": 24576000,
     "apk_sha256": "064f7f6c2e9d3a1b5c8e0f4a7b2d9c6e3f1a8b5d2c9e6f3a0b7d4c1e8f5a2b9d",
     "download_url": "https://campus.example.ac.ir/api/app/download/24",
+    "external_download_url": "https://cafebazaar.ir/app/ir.arad.student",
     "is_mandatory": false
   }
 }
@@ -52,18 +59,20 @@ Accept: application/json
 
 مقدار `apk_sha256` در پاسخ واقعی ۶۴ کاراکتر هگزادسیمال است.
 
-### کلیدهای قدیمی (بدون تغییر)
+### کلیدهای قدیمی (بدون تغییر در نام، مشتق از آخرین نسخهٔ فعال)
 
 | کلید | معنا |
 |---|---|
 | `current_version` | همان مقدار ورودی؛ در صورت ارسال نشدن `null` |
-| `app_latest_version` | آخرین انتشار جدول قدیمی `app_updates`؛ اگر خالی باشد `1.0.0` |
-| `app_min_version` | حداقل نسخهٔ مجاز طبق منطق قدیمی؛ وگرنه `null` |
+| `app_latest_version` | `version_name` آخرین نسخهٔ فعال؛ اگر نسخهٔ فعالی نباشد `1.0.0` |
+| `app_min_version` | `version_name` آخرین نسخهٔ فعال در صورت اجباری بودن؛ وگرنه `null` |
 | `update_available` | نسخهٔ ورودی از `app_latest_version` کوچک‌تر است |
-| `update_required` | انتشار قدیمی اجباری است یا ۷۲ ساعت از انتشار گذشته است |
-| `description` | توضیحات آخرین انتشار قدیمی |
-| `published_at` / `mandatory_at` | زمان انتشار و زمان اجباری‌شدن نسخهٔ قدیمی |
-| `app_download_url` | نشانی قدیمی دانلود؛ خالی یعنی ثبت نشده |
+| `update_required` | به‌روزرسانی موجود است و آخرین نسخه اجباری است یا ۷۲ ساعت از انتشار گذشته است |
+| `description` | `release_notes` آخرین نسخهٔ فعال |
+| `published_at` / `mandatory_at` | زمان ثبت نسخهٔ فعال و ۷۲ ساعت بعد از آن |
+| `app_download_url` | `external_download_url` در صورت ثبت، وگرنه نشانی دانلود سرور؛ بدون نسخهٔ فعال رشتهٔ خالی |
+
+این کلیدها دیگر از جدول حذف‌شدهٔ `app_updates` یا تنظیمات `app_min_version` و `app_download_url` خوانده نمی‌شوند. اپ تازه نباید تصمیم نهایی را بر پایهٔ آن‌ها بگیرد.
 
 ### کلیدهای نسخهٔ APK
 
@@ -75,7 +84,8 @@ Accept: application/json
 | `release_notes` | string یا null | یادداشت نسخه |
 | `apk_size` | integer یا null | اندازهٔ فایل به بایت |
 | `apk_sha256` | string یا null | SHA-256 فایل |
-| `download_url` | string یا null | نشانی مطلق دانلود همان نسخه |
+| `download_url` | string یا null | نشانی مطلق دانلود همان نسخه از سرور سامانه |
+| `external_download_url` | string یا null | نشانی دانلود جایگزین ثبت‌شده در پنل (فقط `https`) |
 | `is_mandatory` | boolean یا null | آخرین نسخهٔ فعال اجباری است یا نه |
 
 اگر هیچ نسخهٔ فعالی وجود نداشته باشد، همهٔ کلیدهای جدول دوم `null` هستند؛ به‌جز `min_required_version_code` که در آن حالت هم `null` است. کلیدهای قدیمی در هر حالت سر جای خود هستند.
@@ -101,6 +111,7 @@ Accept: application/json
     "apk_size": null,
     "apk_sha256": null,
     "download_url": null,
+    "external_download_url": null,
     "is_mandatory": null
   }
 }
@@ -189,8 +200,8 @@ fun decide(
     val latest = latestVersionCode ?: return UpdateDecision.UpToDate
     if (latest <= installedVersionCode) return UpdateDecision.UpToDate
 
-    val required = minRequiredVersionCode?.takeIf { it > 0 } ?: latest
-    return if (required > installedVersionCode) {
+    val minimum = minRequiredVersionCode ?: 0
+    return if (minimum > installedVersionCode) {
         UpdateDecision.Mandatory
     } else {
         UpdateDecision.Optional
@@ -220,6 +231,7 @@ data class AppVersionData(
     @SerializedName("apk_size") val apkSize: Long?,
     @SerializedName("apk_sha256") val apkSha256: String?,
     @SerializedName("download_url") val downloadUrl: String?,
+    @SerializedName("external_download_url") val externalDownloadUrl: String?,
     @SerializedName("is_mandatory") val isMandatory: Boolean?,
 )
 ~~~
@@ -241,7 +253,8 @@ interface AppUpdateApi {
 4. برای ادامهٔ دانلود از هدر `Range` استفاده کنید؛ هدر `ETag` را با هش ذخیره‌شده مقایسه کنید.
 5. نصب را با `FileProvider` و Intent سیستم انجام دهید. مجوز نصب از منابع ناشناس باید از خود اپ گرفته شود.
 6. APK باید با همان keystore نسخهٔ نصب‌شده امضا شده باشد؛ در غیر این صورت اندروید نصب را رد می‌کند.
-7. برای به‌روزرسانی اجباری، صفحهٔ مسدودکننده نمایش دهید و تا نصب موفق، درخواست‌های اصلی اپ را ادامه ندهید.
+7. برای به‌روزرسانی اجباری، صفحهٔ مسدودکننده نمایش دهید و تا نصب موفق، درخواست‌های اصلی اپ را ادامه ندهید؛ در این حالت فقط دو گزینهٔ «به‌روزرسانی در برنامه» و «دانلود مستقیم» مجاز است.
+8. گزینهٔ «دانلود مستقیم» نشانی `download_url` را با `Intent(Intent.ACTION_VIEW, Uri.parse(url))` در مرورگر باز می‌کند. در این مسیر اپ نمی‌تواند فایل را تأیید کند؛ پس متن راهنمای دانلود و نصب دستی نمایش دهید. اگر در آینده `external_download_url` به‌عنوان نشانی جایگزین نمایش داده شود، باید `https` باشد و دامنه‌اش می‌تواند با هاست `API_BASE_URL` متفاوت باشد.
 
 نمونهٔ بررسی هش:
 
@@ -265,6 +278,7 @@ val valid = sha256Hex(downloadedBytes).equals(expectedSha256, ignoreCase = true)
 - `version_code` باید عدد صحیح مثبت، یکتا و بزرگ‌تر از آخرین نسخهٔ فعال باشد.
 - `version_name` قالب `1.4.0` دارد و فقط نمایشی است.
 - اندازه و SHA-256 توسط سرور محاسبه می‌شوند و قابل ویرایش نیستند.
+- «نشانی دانلود جایگزین» اختیاری است و فقط باید با `https://` شروع شود؛ این نشانی در پاسخ API به‌صورت `external_download_url` می‌آید و در ویرایش نسخه قابل تغییر است.
 - اگر `aapt2` یا `apkanalyzer` روی سرور نصب و در `.env` تنظیم شده باشد، `versionCode` و نام بستهٔ داخل APK با مقادیر فرم مقایسه می‌شوند.
 - پس از ثبت، فایل قابل جایگزینی نیست؛ نسخه هم حذف نمی‌شود. برای توقف توزیع، فقط گزینهٔ «فعال» را خاموش کنید.
 - هر بارگذاری و هر تغییر وضعیت در `activity_logs` ثبت می‌شود.
@@ -341,6 +355,6 @@ proxy_read_timeout 300s;
 ## ۱۰. سازگاری با اپ فعلی
 
 - مسیر `GET /api/app/version` و کلیدهای قدیمی آن دست‌نخورده‌اند.
-- تنظیمات `app_min_version` و `app_download_url` در جدول `settings` حذف نشده‌اند و منطق قدیمی خواندن آخرین `app_updates` همچنان کار می‌کند.
-- اپ قدیمی می‌تواند بدون تغییر ادامه دهد؛ اپ تازه باید کلیدهای `latest_version_code`، `min_required_version_code` و `download_url` را جدی بگیرد.
-- اگر هیچ نسخهٔ APK فعالی ثبت نشده باشد، کلیدهای تازه `null` هستند و رفتار قبلی اپ حفظ می‌شود.
+- جدول `app_updates`، مدل `AppUpdate`، صفحهٔ پنل «درخواست‌های به‌روزرسانی» و مجوزهای `app_updates.*` حذف شده‌اند. ردیف‌های احتمالی `app_min_version` و `app_download_url` در جدول `settings` دست‌نخورده‌اند، اما دیگر منبع پاسخ API نیستند.
+- اپ قدیمی می‌تواند بدون تغییر ادامه دهد؛ اپ تازه باید کلیدهای `latest_version_code`، `min_required_version_code` و `download_url` را جدی بگیرد. `external_download_url` فقط نشانی جایگزین نمایشی است؛ پیاده‌سازی فعلی دیالوگ، «دانلود مستقیم» را از `download_url` در مرورگر باز می‌کند.
+- اگر هیچ نسخهٔ APK فعالی ثبت نشده باشد، کلیدهای تازه و `external_download_url` برابر `null` هستند و رفتار قبلی اپ حفظ می‌شود.
