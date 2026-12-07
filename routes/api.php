@@ -5,9 +5,11 @@ use App\Http\Controllers\Api\AppVersionController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CaptchaController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\DormitoryController;
 use App\Http\Controllers\Api\GuestRequestController;
 use App\Http\Controllers\Api\HallController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\NotificationPreferenceController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\SamadAuthenticationController;
@@ -25,17 +27,19 @@ Route::get('/captcha', CaptchaController::class)->middleware('throttle:captcha')
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::get('/auth/methods', [AuthController::class, 'methods'])->middleware('throttle:60,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login-ip');
-if (config('services.samad.enabled')) {
-    Route::post('/auth/samad', SamadAuthenticationController::class)->middleware('throttle:samad-auth');
-}
+Route::post('/auth/samad', SamadAuthenticationController::class)->middleware('throttle:samad-auth');
 Route::get('/halls', [HallController::class, 'index']);
 Route::get('/halls/{hall}/slots', [HallController::class, 'slots']);
 Route::get('/halls/{hall}/availability', [HallController::class, 'availability'])->middleware('auth:sanctum');
 Route::get('/reservations', [ReservationController::class, 'index']);
 Route::post('/reservations', [ReservationController::class, 'store']);
 Route::post('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel']);
-Route::post('/guest-requests', [GuestRequestController::class, 'store']);
+Route::post('/guest-requests', [GuestRequestController::class, 'store'])->middleware('throttle:guest-request');
 Route::post('/guest-requests/status', [GuestRequestController::class, 'status']);
+Route::get('/dormitories', [DormitoryController::class, 'index'])->middleware('throttle:guest-availability');
+Route::get('/dormitories/{dormitory}/availability', [DormitoryController::class, 'availability'])
+    ->whereNumber('dormitory')
+    ->middleware('throttle:guest-availability');
 Route::get('/app/version', AppVersionController::class)->middleware('throttle:app-release-info');
 Route::get('/app/download/{version_code}', AppDownloadController::class)
     ->whereNumber('version_code')
@@ -63,6 +67,8 @@ Route::middleware(['auth:sanctum', EnsureActiveUser::class, EnsurePasswordChange
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->middleware('throttle:notifications-poll');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->middleware('throttle:notifications-poll');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('throttle:notifications-poll');
+    Route::get('/notification-settings', [NotificationPreferenceController::class, 'index'])->middleware('throttle:notifications-poll');
+    Route::put('/notification-settings', [NotificationPreferenceController::class, 'update'])->middleware('throttle:notifications-poll');
 
     Route::get('/guest-requests', [GuestRequestController::class, 'index']);
 
@@ -73,6 +79,7 @@ Route::middleware(['auth:sanctum', EnsureActiveUser::class, EnsurePasswordChange
     Route::get('/tournaments/{tournament}/bracket', [TournamentMatchController::class, 'bracket'])->middleware('throttle:tournaments');
     Route::get('/my/matches', [TournamentMatchController::class, 'myMatches'])->middleware('throttle:tournaments');
     Route::post('/tournaments/{tournament}/teams', [TeamController::class, 'store'])->middleware('throttle:team-actions');
+    Route::get('/tournaments/{tournament}/teams/{team}', [TeamController::class, 'roster'])->middleware('throttle:tournaments');
     Route::get('/my/teams', [TeamController::class, 'myTeams'])->middleware('throttle:tournaments');
     Route::get('/my/team-invitations', [TeamController::class, 'invitations'])->middleware('throttle:tournaments');
     Route::get('/teams/{team}', [TeamController::class, 'show'])->middleware('throttle:tournaments');
