@@ -15,7 +15,9 @@
         <x-filament::input.select id="mapping-{{ $field }}" wire:model.live="mapping.{{ $field }}">
             <option value="">ستونی وجود ندارد</option>
             @foreach ($headers as $header)
-                <option value="{{ $header }}">{{ $header }}</option>
+                <option value="{{ $header }}">
+                    {{ $header }}@if (($headerSamples[$header][0] ?? '') !== '') — نمونه: {{ \Illuminate\Support\Str::limit($headerSamples[$header][0], 30) }}@endif
+                </option>
             @endforeach
         </x-filament::input.select>
     </x-filament::input.wrapper>

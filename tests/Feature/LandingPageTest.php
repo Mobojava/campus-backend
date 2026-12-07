@@ -39,6 +39,7 @@ class LandingPageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSeeInOrder(['توسعه‌دهنده', 'محمد سعید غلامی', 'دانشجوی مهندسی نرم‌افزار'])
+            ->assertSee('href="https://www.instagram.com/mohammadsaeed.dev"', false)
             ->assertSee('href="https://github.com/Mobojava"', false)
             ->assertSee('target="_blank"', false)
             ->assertSee('rel="noopener noreferrer"', false)

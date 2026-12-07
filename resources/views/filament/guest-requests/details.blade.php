@@ -1,7 +1,7 @@
 <section class="space-y-5" dir="rtl">
     <header class="space-y-1">
         <h2 class="text-lg font-bold">{{ $guestRequest->guest_first_name }} {{ $guestRequest->guest_last_name }}</h2>
-        <p class="text-sm text-gray-500">میزبان: {{ $guestRequest->host_student_number }} · وضعیت: {{ $guestRequest->status }}</p>
+        <p class="text-sm text-gray-500">میزبان: {{ $guestRequest->host_student_number }} · وضعیت: {{ ['pending' => 'در انتظار بررسی', 'assigned' => 'خوابگاه تخصیص‌یافته', 'approved' => 'تأییدشده', 'rejected' => 'ردشده'][$guestRequest->status] ?? 'نامشخص' }}</p>
     </header>
 
     <dl class="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">

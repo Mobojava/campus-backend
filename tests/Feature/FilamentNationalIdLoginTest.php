@@ -12,16 +12,26 @@ class FilamentNationalIdLoginTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_login_page_shows_the_faculty_branding_under_the_brand(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSeeInOrder([
+                'آراد',
+                'سامانه امور رفاهی، اداری و دانشجویی',
+                'دانشکده مهارت نیشابور',
+                'ورود به حساب کاربری',
+            ]);
+    }
+
     public function test_active_admin_can_log_in_to_filament_with_national_id(): void
     {
-        $user = User::factory()->create([
+        $user = User::factory()->admin()->create([
             'first_name' => 'تست',
             'last_name' => 'ادمین',
             'national_id' => '1111111111',
-            'student_number' => 'test001',
+            'student_number' => '1002',
             'password' => '123456789',
-            'role' => 'admin',
-            'status' => 'active',
         ]);
 
         Livewire::test(NationalIdLogin::class)

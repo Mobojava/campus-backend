@@ -9,6 +9,11 @@ class Dashboard extends FilamentDashboard
 {
     use HasHelpAction;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->can('dashboard.view') ?? false;
+    }
+
     /** @return array{title: string, view: string} */
     protected function helpContent(): array
     {

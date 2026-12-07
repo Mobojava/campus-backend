@@ -58,7 +58,7 @@
         @if ($step === 1)
             <x-filament::section
                 heading="مرحلهٔ ۱ — انتخاب فایل"
-                description="فایل xlsx یا csv را بارگذاری کنید. برای فایل‌های xls ابتدا آن را با فرمت xlsx ذخیره کنید."
+                description="فایل xlsx یا csv را بارگذاری کنید؛ نام و ترتیب ستون‌ها اهمیت ندارد. در مرحلهٔ بعد خودتان مشخص می‌کنید کدام ستون نام، نام خانوادگی، کد ملی، شمارهٔ دانشجویی و تلفن است. برای فایل‌های xls ابتدا آن را با فرمت xlsx ذخیره کنید."
                 icon="heroicon-o-arrow-up-tray"
             >
                 <div class="space-y-5">
@@ -86,6 +86,7 @@
                         <x-filament::button
                             tag="a"
                             href="{{ $this->sampleUrl() }}"
+                            :spa-mode="false"
                             color="gray"
                             icon="heroicon-o-arrow-down-tray"
                         >
@@ -165,7 +166,7 @@
         @if ($step === 2)
             <x-filament::section
                 heading="مرحلهٔ ۲ — نگاشت ستون‌ها"
-                description="هر فیلد سامانه را به ستون مناسب همان فایل وصل کنید. حدس اولیه بر اساس نام سرتیترها انجام شده است و قابل تغییر است."
+                description="هر فیلد سامانه را به ستون مناسب همان فایل وصل کنید؛ نام سرتیترها هرچه باشد مشکلی ندارد. حدس اولیه بر اساس نام سرتیترها انجام شده است و هر زمان قابل تغییر است."
                 icon="heroicon-o-table-cells"
             >
                 <div class="space-y-5">
@@ -212,7 +213,9 @@
                                     <x-filament::input.select id="mapping-full_name" wire:model.live="mapping.full_name">
                                         <option value="">ستونی وجود ندارد</option>
                                         @foreach ($headers as $header)
-                                            <option value="{{ $header }}">{{ $header }}</option>
+                                            <option value="{{ $header }}">
+                                                {{ $header }}@if (($headerSamples[$header][0] ?? '') !== '') — نمونه: {{ \Illuminate\Support\Str::limit($headerSamples[$header][0], 30) }}@endif
+                                            </option>
                                         @endforeach
                                     </x-filament::input.select>
                                 </x-filament::input.wrapper>
@@ -481,7 +484,7 @@
                                     <p class="mt-1 text-xs text-red-700 dark:text-red-300">فهرست کامل ({{ number_format($preview['error_rows_total'] ?? 0) }} خطا) قابل دانلود است. فایل گزارش فقط شمارهٔ ردیف، نام فیلد و دلیل را دارد و دادهٔ هویتی ندارد.</p>
                                 </div>
                                 @if ($this->errorReportUrl() !== null)
-                                    <x-filament::button tag="a" href="{{ $this->errorReportUrl() }}" color="danger" icon="heroicon-o-arrow-down-tray">
+                                    <x-filament::button tag="a" href="{{ $this->errorReportUrl() }}" :spa-mode="false" color="danger" icon="heroicon-o-arrow-down-tray">
                                         دانلود فهرست خطاها
                                     </x-filament::button>
                                 @endif
@@ -574,7 +577,7 @@
 
                     <div class="flex flex-wrap gap-3">
                         @if (($report['credentials_url'] ?? null) !== null)
-                            <x-filament::button tag="a" href="{{ $report['credentials_url'] }}" icon="heroicon-o-key">
+                            <x-filament::button tag="a" href="{{ $report['credentials_url'] }}" :spa-mode="false" icon="heroicon-o-key">
                                 دانلود فایل رمزهای اولیه
                             </x-filament::button>
                             <p class="w-full text-xs text-amber-700 dark:text-amber-300">
@@ -583,7 +586,7 @@
                         @endif
 
                         @if (($report['rejected_url'] ?? null) !== null)
-                            <x-filament::button tag="a" href="{{ $report['rejected_url'] }}" color="gray" icon="heroicon-o-arrow-down-tray">
+                            <x-filament::button tag="a" href="{{ $report['rejected_url'] }}" :spa-mode="false" color="gray" icon="heroicon-o-arrow-down-tray">
                                 دانلود فایل ردیف‌های ردشده
                             </x-filament::button>
                         @endif

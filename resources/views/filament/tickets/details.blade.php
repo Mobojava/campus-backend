@@ -5,8 +5,8 @@
             {{ $ticket->user?->first_name }} {{ $ticket->user?->last_name }}
             · {{ $ticket->user?->student_number }}
             · {{ $ticket->category?->name }}
-            · {{ $ticket->type }}
-            · {{ $ticket->status }}
+            · {{ ['problem' => 'گزارش مشکل', 'criticism' => 'انتقاد', 'suggestion' => 'پیشنهاد', 'comment' => 'نظر'][$ticket->type] ?? 'درخواست' }}
+            · {{ ['open' => 'باز', 'answered' => 'پاسخ‌داده‌شده', 'closed' => 'بسته'][$ticket->status] ?? 'نامشخص' }}
         </p>
         <p class="text-xs text-gray-500">ثبت: {{ \App\Support\JalaliDate::format($ticket->created_at) }}</p>
     </header>
@@ -35,7 +35,7 @@
             <article class="rounded-lg border p-3">
                 <p class="mb-2 text-xs text-gray-500">
                     {{ $reply->user?->first_name }} {{ $reply->user?->last_name }}
-                    · {{ $reply->user?->role }}
+                    · {{ ['student' => 'دانشجو', 'admin' => 'مدیر'][$reply->user?->role] ?? 'کاربر' }}
                     · {{ \App\Support\JalaliDate::format($reply->created_at) }}
                 </p>
                 <p class="whitespace-pre-wrap text-sm">{{ $reply->body }}</p>

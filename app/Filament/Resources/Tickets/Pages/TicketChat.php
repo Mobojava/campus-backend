@@ -63,12 +63,14 @@ class TicketChat extends ViewRecord
                 ->color('gray'),
             Action::make('closeTicket')
                 ->label('بستن تیکت')
+                ->authorize('tickets.close')
                 ->color('danger')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => $this->getRecord()->status !== 'closed')
                 ->action(fn (): mixed => $this->closeTicket()),
             Action::make('reopenTicket')
                 ->label('بازگشایی تیکت')
+                ->authorize('tickets.reopen')
                 ->visible(fn (): bool => $this->getRecord()->status === 'closed')
                 ->action(fn (): mixed => $this->reopenTicket()),
         ];
@@ -76,6 +78,8 @@ class TicketChat extends ViewRecord
 
     public function sendReply(): void
     {
+        abort_unless(auth()->user()?->can('tickets.reply'), 403);
+
         $data = $this->validate([
             'replyBody' => ['required', 'string', 'max:10000'],
         ]);
@@ -117,6 +121,8 @@ class TicketChat extends ViewRecord
 
     public function closeTicket(): void
     {
+        abort_unless(auth()->user()?->can('tickets.close'), 403);
+
         /** @var Ticket $ticket */
         $ticket = $this->getRecord();
         $ticket->update(['status' => 'closed', 'closed_at' => now(), 'closed_by' => auth()->id()]);
@@ -132,6 +138,8 @@ class TicketChat extends ViewRecord
 
     public function reopenTicket(): void
     {
+        abort_unless(auth()->user()?->can('tickets.reopen'), 403);
+
         /** @var Ticket $ticket */
         $ticket = $this->getRecord();
         $ticket->update(['status' => 'open', 'closed_at' => null, 'closed_by' => null]);

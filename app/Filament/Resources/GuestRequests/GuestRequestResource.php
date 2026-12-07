@@ -7,6 +7,7 @@ use App\Filament\Resources\GuestRequests\Pages\ManageGuestRequests;
 use App\Models\Dormitory;
 use App\Models\GuestRequest;
 use App\Services\ActivityLogger as ActivityLoggerService;
+use App\Services\GuestAvailabilityService;
 use App\Services\NotificationService;
 use App\Support\JalaliDate;
 use BackedEnum;
@@ -25,6 +26,8 @@ use Illuminate\Support\Facades\Storage;
 class GuestRequestResource extends BaseResource
 {
     protected static ?string $model = GuestRequest::class;
+
+    protected static ?string $permissionPrefix = 'guest_requests';
 
     protected static string $modelLabelCode = '062F0631062E064806270633062A0020064506CC064706450627064606CC';
 
@@ -63,7 +66,7 @@ class GuestRequestResource extends BaseResource
                 Action::make('view')->label('نمایش جزئیات')->modalContent(fn (GuestRequest $record) => view('filament.guest-requests.details', [
                     'guestRequest' => $record->load(['host', 'assignment.dormitory', 'assignment.attachments']),
                 ]))->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel('بستن'),
-                Action::make('assign')->label('تخصیص خوابگاه')->form([
+                Action::make('assign')->label('تخصیص خوابگاه')->authorize('guest_requests.assign')->form([
                     Select::make('dormitory_id')->label('خوابگاه')->options(fn (): array => Dormitory::where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())->searchable()->required(),
                     TextInput::make('room_number')->label('شمارهٔ اتاق')->required()->maxLength(10),
                     TextInput::make('bed_number')->label('شمارهٔ تخت')->maxLength(10),
@@ -96,13 +99,33 @@ class GuestRequestResource extends BaseResource
                     ]);
                     app(NotificationService::class)->notifyGuestRequestUpdated($record);
                 }),
-                Action::make('approve')->label('تأیید درخواست')->visible(fn (GuestRequest $record): bool => $record->status === 'assigned' && $record->assignment()->exists())->requiresConfirmation()->action(function (GuestRequest $record): void {
+                Action::make('approve')->label('تأیید درخواست')->authorize('guest_requests.approve')->visible(fn (GuestRequest $record): bool => $record->status === 'assigned' && $record->assignment()->exists())->requiresConfirmation()->modalDescription(function (GuestRequest $record): string {
+                    $dormitory = $record->assignment?->dormitory;
+
+                    if (! $dormitory) {
+                        return 'با تأیید، وضعیت درخواست به «تأییدشده» تغییر می‌کند.';
+                    }
+
+                    $warnings = app(GuestAvailabilityService::class)->capacityWarnings(
+                        $dormitory,
+                        $record->arrival_date->copy(),
+                        $record->nights,
+                        $record->id,
+                    );
+                    $label = app(GuestAvailabilityService::class)->dormitoryLabel($dormitory);
+
+                    if ($warnings === []) {
+                        return 'با تأیید، وضعیت درخواست به «تأییدشده» تغییر می‌کند و ظرفیت '.$label.' کافی است.';
+                    }
+
+                    return 'هشدار: با تأیید این درخواست، ظرفیت '.$label.' در تاریخ '.implode('، ', $warnings).' تکمیل یا بیش از ظرفیت می‌شود. در صورت اطمینان می‌توانید تأیید کنید.';
+                })->action(function (GuestRequest $record): void {
                     $record->assignment->update(['supervisor_approved_at' => now()]);
                     $record->update(['status' => 'approved']);
                     app(ActivityLoggerService::class)->log('guest_request.approved', $record);
                     app(NotificationService::class)->notifyGuestRequestUpdated($record);
                 }),
-                Action::make('reject')->label('رد درخواست')->color('danger')->form([Textarea::make('admin_note')->label('دلیل رد')->required()])->visible(fn (GuestRequest $record): bool => in_array($record->status, ['pending', 'assigned'], true))->action(function (GuestRequest $record, array $data): void {
+                Action::make('reject')->label('رد درخواست')->authorize('guest_requests.reject')->color('danger')->form([Textarea::make('admin_note')->label('دلیل رد')->required()])->visible(fn (GuestRequest $record): bool => in_array($record->status, ['pending', 'assigned'], true))->action(function (GuestRequest $record, array $data): void {
                     $record->update(['status' => 'rejected', 'admin_note' => $data['admin_note']]);
                     app(ActivityLoggerService::class)->log('guest_request.rejected', $record);
                     app(NotificationService::class)->notifyGuestRequestUpdated($record);

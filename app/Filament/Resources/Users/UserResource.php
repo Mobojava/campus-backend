@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Filament\Resources\Users\Pages\StudentImport;
@@ -74,7 +75,7 @@ class UserResource extends BaseResource
                 ]),
             TextInput::make('phone')->label('شمارهٔ همراه')->tel()->maxLength(15),
             Select::make('gender')->label('جنسیت')->options(['male' => 'مرد', 'female' => 'زن'])->default('male')->required(),
-            Select::make('course_type')->label('نوع دوره')->options(['daily' => 'روزانه', 'evening' => 'نوبت دوم'])->default('daily')->required(fn (string $operation): bool => $operation === 'create'),
+            Select::make('course_type')->label('نوع دوره')->options(['daily' => 'روزانه', 'evening' => 'نوبت دوم'])->default('evening')->required(fn (string $operation): bool => $operation === 'create'),
         ]);
     }
 
@@ -125,6 +126,39 @@ class UserResource extends BaseResource
             ])
             ->recordActions([
                 EditAction::make()->label('ویرایش')->extraModalFooterActions([HelpActions::make('راهنمای کاربران', 'filament.help.users', 'editHelp')]),
+                Action::make('promoteToAdmin')
+                    ->label('ارتقا به مدیر')
+                    ->icon(Heroicon::OutlinedShieldCheck)
+                    ->authorize('admins.create')
+                    ->modalHeading(fn (User $record): string => 'ارتقای «'.$record->getFilamentName().'» به مدیر')
+                    ->modalDescription('این حساب از فهرست دانشجویان خارج و به بخش «مدیران» منتقل می‌شود و بر اساس نقش‌های انتخابی می‌تواند وارد پنل شود.')
+                    ->modalSubmitActionLabel('ارتقا به مدیر')
+                    ->form([
+                        Select::make('roles')
+                            ->label('نقش و سطح دسترسی')
+                            ->multiple()
+                            ->required()
+                            ->searchable()
+                            ->options(fn (): array => AdminResource::roleOptions())
+                            ->helperText('دسترسی این حساب در پنل بر اساس نقش‌های انتخاب‌شده تعیین می‌شود.')
+                            ->columnSpanFull(),
+                    ])
+                    ->action(function (User $record, array $data): void {
+                        $roles = AdminResource::assignableRoles($data['roles'] ?? []);
+
+                        $record->forceFill([
+                            'role' => 'admin',
+                            'status' => 'active',
+                            'approved_at' => $record->approved_at ?? now(),
+                            'approved_by' => auth()->id(),
+                        ])->save();
+
+                        $record->syncRoles($roles);
+
+                        app(ActivityLogger::class)->log('admin.promoted', $record, [
+                            'roles' => $record->roles()->pluck('name')->all(),
+                        ]);
+                    }),
                 Action::make('approve')->label('تأیید')->authorize('users.approve')->visible(fn (User $record): bool => $record->status === 'pending')->action(fn (User $record) => self::setStatus($record, 'active')),
                 Action::make('reject')->label('رد درخواست')->authorize('users.approve')->visible(fn (User $record): bool => $record->status === 'pending')->action(fn (User $record) => self::setStatus($record, 'rejected')),
                 Action::make('resetPassword')

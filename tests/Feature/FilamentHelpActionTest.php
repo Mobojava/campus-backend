@@ -12,10 +12,7 @@ class FilamentHelpActionTest extends TestCase
 
     public function test_active_admin_sees_the_dashboard_help_action(): void
     {
-        $admin = User::factory()->create([
-            'role' => 'admin',
-            'status' => 'active',
-        ]);
+        $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
             ->get('/admin')

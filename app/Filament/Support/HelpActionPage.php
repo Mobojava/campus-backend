@@ -20,9 +20,14 @@ abstract class HelpActionPage extends ManageRecords
 
         foreach ($actions as $action) {
             if ($action instanceof CreateAction) {
-                $action->createAnother(false)->extraModalFooterActions([
-                    HelpActions::make($help['title'], $help['view'], 'formHelp'),
-                ]);
+                $resource = static::getResource();
+
+                $action
+                    ->authorize(fn (): bool => $resource::canCreate())
+                    ->createAnother(false)
+                    ->extraModalFooterActions([
+                        HelpActions::make($help['title'], $help['view'], 'formHelp'),
+                    ]);
             }
         }
 

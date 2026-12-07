@@ -26,6 +26,8 @@ class TicketResource extends BaseResource
 {
     protected static ?string $model = Ticket::class;
 
+    protected static ?string $permissionPrefix = 'tickets';
+
     protected static string $modelLabelCode = '062A06CC06A9062A';
 
     protected static string $pluralModelLabelCode = '062A06CC06A9062A200C06470627';
@@ -108,19 +110,19 @@ class TicketResource extends BaseResource
                 Action::make('view')->label('نمایش جزئیات')->modalContent(fn (Ticket $record) => view('filament.tickets.details', [
                     'ticket' => $record->load(['user', 'category', 'replies.user', 'attachments']),
                 ]))->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel('بستن'),
-                EditAction::make()->label('ویرایش')->extraModalFooterActions([HelpActions::make('راهنمای تیکت‌ها', 'filament.help.tickets', 'editHelp')]),
-                Action::make('reply')->label('ثبت پاسخ')->form([Textarea::make('body')->label('متن پاسخ')->required()->maxLength(10000)])->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record, array $data): void {
+                EditAction::make()->label('ویرایش')->authorize('tickets.update')->extraModalFooterActions([HelpActions::make('راهنمای تیکت‌ها', 'filament.help.tickets', 'editHelp')]),
+                Action::make('reply')->label('ثبت پاسخ')->authorize('tickets.reply')->form([Textarea::make('body')->label('متن پاسخ')->required()->maxLength(10000)])->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record, array $data): void {
                     $reply = $record->replies()->create(['user_id' => auth()->id(), 'body' => $data['body']]);
                     $record->update(['status' => 'answered']);
                     app(ActivityLogger::class)->log('ticket.replied', $record, ['reply_id' => $reply->id]);
                     app(NotificationService::class)->notifyTicketReplied($record);
                 }),
-                Action::make('close')->label('بستن درخواست')->color('danger')->requiresConfirmation()->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record): void {
+                Action::make('close')->label('بستن درخواست')->authorize('tickets.close')->color('danger')->requiresConfirmation()->visible(fn (Ticket $record): bool => $record->status !== 'closed')->action(function (Ticket $record): void {
                     $record->update(['status' => 'closed', 'closed_at' => now(), 'closed_by' => auth()->id()]);
                     app(ActivityLogger::class)->log('ticket.closed', $record);
                     app(NotificationService::class)->notifyTicketClosed($record);
                 }),
-                Action::make('reopen')->label('بازگشایی درخواست')->visible(fn (Ticket $record): bool => $record->status === 'closed')->action(function (Ticket $record): void {
+                Action::make('reopen')->label('بازگشایی درخواست')->authorize('tickets.reopen')->visible(fn (Ticket $record): bool => $record->status === 'closed')->action(function (Ticket $record): void {
                     $record->update(['status' => 'open', 'closed_at' => null, 'closed_by' => null]);
                     app(ActivityLogger::class)->log('ticket.reopened', $record);
                 }),

@@ -19,7 +19,13 @@ use Filament\Tables\Table;
 
 class ReservationResource extends BaseResource
 {
+    protected static string|\UnitEnum|null $navigationGroup = "\u{062E}\u{062F}\u{0645}\u{0627}\u{062A} \u{062F}\u{0627}\u{0646}\u{0634}\u{062C}\u{0648}\u{06CC}\u{06CC}";
+
+    protected static ?string $navigationParentItem = "\u{0648}\u{0631}\u{0632}\u{0634} \u{0648} \u{0631}\u{0632}\u{0631}\u{0648}";
+
     protected static ?string $model = Reservation::class;
+
+    protected static ?string $permissionPrefix = 'reservations';
 
     protected static string $modelLabelCode = '0631063206310648';
 
@@ -36,26 +42,29 @@ class ReservationResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make('slot.hall.name')->label('Hall')->searchable(),
-                TextColumn::make('user.student_number')->label('Student')->searchable(),
-                TextColumn::make('sport.name')->label('Sport')->searchable(),
-                TextColumn::make('reserve_date')->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))->sortable(),
-                TextColumn::make('team_size')->numeric()->sortable(),
-                TextColumn::make('is_active')->formatStateUsing(fn ($state): string => $state === null ? 'Cancelled' : 'Active')->badge(),
-                TextColumn::make('cancelled_at')->dateTime()->sortable(),
+                TextColumn::make('slot.hall.name')->label('سالن')->searchable(),
+                TextColumn::make('user.student_number')->label('شمارهٔ دانشجویی')->searchable(),
+                TextColumn::make('sport.name')->label('رشتهٔ ورزشی')->searchable(),
+                TextColumn::make('reserve_date')->label('تاریخ رزرو')->formatStateUsing(fn ($state): ?string => JalaliDate::format($state, 'Y/m/d'))->sortable(),
+                TextColumn::make('start_time')->label('زمان بازی')->state(fn (Reservation $record): string => $record->start_time
+                    ? substr((string) $record->start_time, 0, 5).' تا '.substr((string) $record->end_time, 0, 5)
+                    : 'کل سانس')->badge(),
+                TextColumn::make('team_size')->label('تعداد اعضای گروه')->numeric()->sortable(),
+                TextColumn::make('is_active')->label('وضعیت')->formatStateUsing(fn ($state): string => $state === null ? 'لغوشده' : 'فعال')->badge(),
+                TextColumn::make('cancelled_at')->label('زمان لغو')->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))->sortable(),
             ])
             ->filters([
-                SelectFilter::make('user_id')->relationship('user', 'student_number'),
-                SelectFilter::make('slot.hall_id')->relationship('slot.hall', 'name'),
-                Filter::make('reserve_date')->schema([
-                    DatePicker::make('from'),
-                    DatePicker::make('until'),
+                SelectFilter::make('user_id')->label('دانشجو')->relationship('user', 'student_number'),
+                SelectFilter::make('slot.hall_id')->label('سالن')->relationship('slot.hall', 'name'),
+                Filter::make('reserve_date')->label('بازهٔ تاریخ رزرو')->schema([
+                    DatePicker::make('from')->label('از تاریخ'),
+                    DatePicker::make('until')->label('تا تاریخ'),
                 ])->query(fn ($query, array $data) => $query
                     ->when($data['from'] ?? null, fn ($query, $date) => $query->whereDate('reserve_date', '>=', $date))
                     ->when($data['until'] ?? null, fn ($query, $date) => $query->whereDate('reserve_date', '<=', $date))),
             ])
             ->recordActions([
-                Action::make('cancel')->label('Cancel reservation')->color('danger')->requiresConfirmation()
+                Action::make('cancel')->label('لغو رزرو')->authorize('reservations.cancel')->color('danger')->requiresConfirmation()
                     ->visible(fn (Reservation $record): bool => (bool) $record->is_active)
                     ->action(function (Reservation $record): void {
                         $record->update(['is_active' => null, 'cancelled_at' => now()]);

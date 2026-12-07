@@ -1,0 +1,381 @@
+:root {
+    --persian-font: 'Estedad', 'Vazirmatn', Tahoma, sans-serif;
+}
+
+html,
+body {
+    font-family: var(--persian-font) !important;
+}
+
+html[dir='rtl'],
+html[dir='rtl'] body {
+    direction: rtl;
+    text-align: right;
+}
+
+elements-api {
+    direction: rtl;
+    text-align: right;
+    --sl-font: var(--persian-font);
+    --sl-font-mono: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+}
+
+elements-api .sl-code-viewer,
+elements-api .sl-code-viewer *,
+elements-api pre,
+elements-api pre * {
+    direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: isolate;
+}
+
+elements-api code,
+elements-api kbd,
+elements-api samp {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+pre,
+code,
+kbd,
+samp {
+    font-family: var(--sl-font-mono, ui-monospace, monospace);
+}
+
+.ticket-chat {
+    width: 100%;
+    max-width: none;
+    margin-inline: auto;
+}
+
+.fi-page-header-main-ctn:has(.ticket-chat) {
+    gap: .75rem;
+    padding-block: .75rem;
+}
+
+.ticket-chat__panel {
+    display: flex;
+    width: 100%;
+    height: clamp(32rem, calc(100dvh - 8rem), 64rem);
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 12px 36px rgb(15 23 42 / 7%);
+}
+
+.ticket-chat__header,
+.ticket-chat__subject,
+.ticket-chat__footer {
+    flex-shrink: 0;
+}
+
+.ticket-chat__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+    padding: .55rem 1.25rem;
+}
+
+.ticket-chat__identity {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: .875rem;
+}
+
+.ticket-chat__avatar,
+.ticket-chat__message-avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 9999px;
+}
+
+.ticket-chat__avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 700;
+}
+
+.ticket-chat__toolbar {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.ticket-chat__subject {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 2.8rem;
+    padding: .45rem 1.25rem;
+    background: #f9fafb;
+}
+
+.ticket-chat__subject-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: .6rem;
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.ticket-chat__subject-icon svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.ticket-chat__messages {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: 1.15rem;
+    overflow-y: auto;
+    padding: 1rem clamp(1rem, 5vw, 4rem);
+    background: #f6f7fb;
+    scrollbar-gutter: stable;
+}
+
+.ticket-chat__day {
+    align-self: center;
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    background: #fff;
+    padding: .3rem .8rem;
+    color: #6b7280;
+    font-size: .75rem;
+}
+
+.ticket-chat__message {
+    display: flex;
+    max-width: 100%;
+    align-items: flex-end;
+    gap: .65rem;
+    direction: ltr;
+}
+
+.ticket-chat__message--student {
+    align-self: flex-start;
+}
+
+.ticket-chat__message--support {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.ticket-chat__message-avatar {
+    width: 2rem;
+    height: 2rem;
+    background: #e5e7eb;
+    color: #374151;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.ticket-chat__message--support .ticket-chat__message-avatar {
+    background: #d97706;
+    color: #fff;
+}
+
+.ticket-chat__content {
+    width: fit-content;
+    max-width: min(76%, 44rem);
+    direction: rtl;
+}
+
+.ticket-chat__meta {
+    margin: 0 .25rem .35rem;
+    color: #6b7280;
+    font-size: .72rem;
+}
+
+.ticket-chat__message--support .ticket-chat__meta {
+    text-align: left;
+}
+
+.ticket-chat__bubble {
+    border-radius: 1.1rem;
+    padding: .7rem 1rem;
+    box-shadow: 0 2px 7px rgb(15 23 42 / 6%);
+    overflow-wrap: anywhere;
+}
+
+.ticket-chat__bubble--student {
+    border: 1px solid #e5e7eb;
+    border-bottom-right-radius: .3rem;
+    background: #fff;
+    color: #1f2937;
+}
+
+.ticket-chat__bubble--support {
+    border-bottom-left-radius: .3rem;
+    background: #d97706;
+    color: #fff;
+}
+
+.ticket-chat__footer {
+    border-top: 1px solid #e5e7eb;
+    background: #fff;
+    padding: .55rem 1rem;
+}
+
+.ticket-chat__form {
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    background: #f9fafb;
+    padding: .4rem .75rem;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.ticket-chat__form:focus-within {
+    border-color: #d97706;
+    box-shadow: 0 0 0 3px rgb(217 119 6 / 13%);
+}
+
+.ticket-chat__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.ticket-chat__input {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    max-height: 7rem;
+    resize: vertical;
+    padding: .25rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    line-height: 1.65;
+}
+
+.ticket-chat__form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    border-top: 1px solid #e5e7eb;
+    padding-top: .45rem;
+}
+
+.ticket-chat__closed-note {
+    display: block;
+    border: 1px solid #e5e7eb;
+    border-radius: .75rem;
+    background: #f9fafb;
+    padding: .55rem .8rem;
+}
+
+.ticket-chat__closed-note > p {
+    margin: 0;
+    font-size: .75rem;
+    color: #6b7280;
+}
+
+.ticket-chat__hint {
+    margin: 0;
+    color: #6b7280;
+    font-size: .75rem;
+}
+
+.ticket-chat__input:focus {
+    outline: 0;
+}
+
+html.dark .ticket-chat__panel,
+.dark .ticket-chat__panel {
+    border-color: #374151;
+    background: #111827;
+}
+
+html.dark .ticket-chat__subject,
+.dark .ticket-chat__subject,
+html.dark .ticket-chat__messages,
+.dark .ticket-chat__messages {
+    background: #111827;
+}
+
+html.dark .ticket-chat__day,
+.dark .ticket-chat__day,
+html.dark .ticket-chat__bubble--student,
+.dark .ticket-chat__bubble--student {
+    border-color: #374151;
+    background: #1f2937;
+    color: #f3f4f6;
+}
+
+html.dark .ticket-chat__footer,
+.dark .ticket-chat__footer {
+    border-color: #374151;
+    background: #111827;
+}
+
+html.dark .ticket-chat__form,
+.dark .ticket-chat__form {
+    border-color: #374151;
+    background: #030712;
+}
+
+@media (max-width: 640px) {
+    .ticket-chat__panel {
+        height: max(32rem, calc(100dvh - 6rem));
+        border-radius: .9rem;
+    }
+
+    .ticket-chat__header {
+        align-items: center;
+        flex-direction: row;
+        padding: .6rem .8rem;
+    }
+
+    .ticket-chat__toolbar {
+        width: auto;
+        justify-content: flex-end;
+    }
+
+    .ticket-chat__subject {
+        padding-inline: .8rem;
+    }
+
+    .ticket-chat__messages {
+        padding: .85rem .7rem;
+    }
+
+    .ticket-chat__content {
+        max-width: 86%;
+    }
+
+    .ticket-chat__footer {
+        padding: .45rem .65rem;
+    }
+
+    .ticket-chat__form-actions {
+        gap: .5rem;
+    }
+
+    .ticket-chat__hint {
+        max-width: 55%;
+    }
+}

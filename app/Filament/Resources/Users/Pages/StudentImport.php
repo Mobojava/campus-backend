@@ -60,7 +60,7 @@ class StudentImport extends Page
 
     public string $genderMode = 'column';
 
-    public string $courseTypeMode = 'column';
+    public string $courseTypeMode = 'evening';
 
     /** @var array<string, string> */
     public array $mapping = [
@@ -428,7 +428,7 @@ class StudentImport extends Page
         $this->fullNameInOneColumn = (bool) ($config['full_name'] ?? false)
             && ($this->mapping['full_name'] ?? '') !== '';
         $this->genderMode = in_array($config['gender_mode'] ?? '', ['column', 'male', 'female'], true) ? $config['gender_mode'] : 'column';
-        $this->courseTypeMode = in_array($config['course_type_mode'] ?? '', ['column', 'daily', 'evening'], true) ? $config['course_type_mode'] : 'column';
+        $this->courseTypeMode = in_array($config['course_type_mode'] ?? '', ['column', 'daily', 'evening'], true) ? $config['course_type_mode'] : 'evening';
 
         $savedValueMappings = is_array($config['value_mappings'] ?? null) ? $config['value_mappings'] : [];
         $this->genderMappings = is_array($savedValueMappings['gender'] ?? null) ? $savedValueMappings['gender'] : [];
@@ -476,7 +476,7 @@ class StudentImport extends Page
         $this->mapping = array_fill_keys(array_keys($this->mapping), '');
         $this->fullNameInOneColumn = false;
         $this->genderMode = 'column';
-        $this->courseTypeMode = 'column';
+        $this->courseTypeMode = 'evening';
         $this->genderValues = [];
         $this->courseTypeValues = [];
         $this->genderMappings = [];

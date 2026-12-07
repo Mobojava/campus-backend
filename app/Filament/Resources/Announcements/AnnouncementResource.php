@@ -24,6 +24,8 @@ class AnnouncementResource extends BaseResource
 {
     protected static ?string $model = Announcement::class;
 
+    protected static ?string $permissionPrefix = 'announcements';
+
     protected static string $modelLabelCode = '';
 
     protected static string $pluralModelLabelCode = '';

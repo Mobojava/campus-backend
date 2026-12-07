@@ -2,11 +2,24 @@
 
 use App\Http\Controllers\StudentImportDownloadController;
 use App\Models\AppRelease;
+use App\Models\Dormitory;
+use App\Models\Hall;
+use App\Models\Sport;
+use App\Support\JalaliDate;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    $latestRelease = AppRelease::latestActive();
+
+    return view('welcome', [
+        'latestRelease' => $latestRelease,
+        'releaseDate' => JalaliDate::format($latestRelease?->created_at, 'Y/m/d'),
+        'hallCount' => Hall::query()->where('is_active', true)->count(),
+        'sportCount' => Sport::query()->where('is_active', true)->count(),
+        'dormitoryCount' => Dormitory::query()->count(),
+        'jalaliYear' => JalaliDate::format(now(), 'Y'),
+    ]);
+})->name('landing');
 
 Route::get('/download/latest', function () {
     $release = AppRelease::latestActive();

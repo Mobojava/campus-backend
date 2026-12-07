@@ -48,6 +48,20 @@ class StudentImportWizardTest extends TestCase
         $this->get(route('student.import.sample'))->assertOk()->assertDownload('student-import-sample.xlsx');
     }
 
+    public function test_sample_download_link_is_not_handled_by_spa_navigation(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $sampleUrl = route('student.import.sample');
+
+        $html = $this->actingAs($admin)->get(UserResource::getUrl('import'))->assertOk()->getContent();
+
+        preg_match('/<a[^>]*href="'.preg_quote($sampleUrl, '/').'"[^>]*>/', $html, $match);
+
+        $this->assertNotEmpty($match, 'لینک دانلود فایل نمونه در صفحه پیدا نشد.');
+        $this->assertStringNotContainsString('wire:navigate', $match[0]);
+        $this->assertStringNotContainsString('Alpine.navigate', $match[0]);
+    }
+
     public function test_the_students_page_shows_the_import_action_only_to_authorized_admins(): void
     {
         $admin = User::factory()->admin()->create();
@@ -99,6 +113,7 @@ class StudentImportWizardTest extends TestCase
             ->call('continueFromFile')
             ->assertHasNoErrors()
             ->assertSet('step', 2)
+            ->set('courseTypeMode', 'column')
             ->assertSet('fullNameInOneColumn', true)
             ->assertSet('mapping.full_name', 'نام و نام خانوادگی')
             ->assertSet('mapping.national_id', 'کد ملی')
@@ -144,6 +159,7 @@ class StudentImportWizardTest extends TestCase
             'first_name' => 'علی',
             'last_name' => 'یکری',
             'national_id' => '1234567891',
+            'course_type' => 'daily',
         ]);
         $this->assertDatabaseHas('users', [
             'student_number' => '40123457',
@@ -161,6 +177,41 @@ class StudentImportWizardTest extends TestCase
         $this->assertStringNotContainsString('1234567891', json_encode($log->properties));
 
         $this->assertFalse(SettingResource::getEloquentQuery()->where('key', 'student_import_patterns')->exists());
+    }
+
+    public function test_import_defaults_students_to_evening_when_the_file_has_no_course_type_column(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        Livewire::actingAs($admin)
+            ->test(StudentImport::class)
+            ->assertSet('courseTypeMode', 'evening')
+            ->set('file', UploadedFile::fake()->createWithContent(
+                'students_missing_columns.csv',
+                (string) file_get_contents(database_path('fixtures/students_missing_columns.csv')),
+            ))
+            ->assertHasNoErrors()
+            ->set('genderMode', 'male')
+            ->call('continueFromFile')
+            ->assertHasNoErrors()
+            ->assertSet('step', 2)
+            ->call('continueFromMapping')
+            ->assertHasNoErrors()
+            ->assertSet('step', 3)
+            ->call('continueFromValues')
+            ->assertHasNoErrors()
+            ->assertSet('step', 4)
+            ->call('startImport')
+            ->assertSet('step', 5);
+
+        $this->assertDatabaseHas('users', [
+            'student_number' => '40123470',
+            'course_type' => 'evening',
+        ]);
+        $this->assertDatabaseHas('users', [
+            'student_number' => '40123471',
+            'course_type' => 'evening',
+        ]);
     }
 
     public function test_cancelling_removes_the_temporary_source_file_and_leaves_no_accounts(): void

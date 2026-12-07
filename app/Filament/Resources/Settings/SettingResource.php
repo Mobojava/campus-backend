@@ -29,6 +29,9 @@ class SettingResource extends BaseResource
         'initial_password_ttl_days',
         'registration_open',
         'notification_retention_days',
+        'guest_request_window_days',
+        'guest_request_max_nights',
+        'guest_requests_per_week_limit',
     ];
 
     protected static ?string $model = Setting::class;
@@ -93,7 +96,27 @@ class SettingResource extends BaseResource
                     ->minValue(0)
                     ->required()
                     ->visible(fn (?Setting $record): bool => $record?->key === 'notification_retention_days')
-                    ->helperText('اعلان‌های خوانده‌نشدهٔ قدیمی‌تر از این مدت روزانه حذف می‌شوند. صفر یعنی حذف خودکار خاموش است.'),
+                    ->helperText('همهٔ اعلان‌ها (خوانده یا ناخوانده) پس از گذشت این مدت به‌صورت زمان‌بندی‌شده حذف می‌شوند. صفر یعنی حذف خودکار خاموش است.'),
+                TextInput::make('value')
+                    ->label('بازهٔ درخواست میهمان (روز)')
+                    ->numeric()
+                    ->minValue(1)
+                    ->required()
+                    ->visible(fn (?Setting $record): bool => $record?->key === 'guest_request_window_days')
+                    ->helperText('تعداد روزهای قابل انتخاب برای تاریخ ورود میهمان؛ امروز هم جزو بازه است.'),
+                TextInput::make('value')
+                    ->label('حداکثر شب هر درخواست میهمان')
+                    ->numeric()
+                    ->minValue(1)
+                    ->required()
+                    ->visible(fn (?Setting $record): bool => $record?->key === 'guest_request_max_nights')
+                    ->helperText('بیشترین تعداد شب مجاز در هر درخواست؛ مقدار پیش‌فرض ۱ است.'),
+                TextInput::make('value')
+                    ->label('سقف درخواست میهمان در ۷ روز')
+                    ->numeric()
+                    ->minValue(0)
+                    ->visible(fn (?Setting $record): bool => $record?->key === 'guest_requests_per_week_limit')
+                    ->helperText('حداکثر درخواست فعال هر میزبان در ۷ روز گذشته؛ خالی یعنی بدون محدودیت.'),
             ]);
     }
 
@@ -149,6 +172,9 @@ class SettingResource extends BaseResource
     {
         return [
             'guest_default_nights' => 'شمار شب‌های پیش‌فرض میهمان',
+            'guest_request_window_days' => 'بازهٔ درخواست میهمان (روز)',
+            'guest_request_max_nights' => 'حداکثر شب هر درخواست میهمان',
+            'guest_requests_per_week_limit' => 'سقف درخواست میهمان در ۷ روز',
             'reservation_window_days' => 'بازهٔ رزرو سالن به روز',
             'reservation_max_active_per_user' => 'سقف رزرو فعال هر کاربر',
             'reservation_reserver_visibility' => 'نمایش اطلاعات رزروکننده',
@@ -156,7 +182,7 @@ class SettingResource extends BaseResource
             'initial_password_mode' => 'حالت رمز اولیهٔ دانشجو',
             'initial_password_ttl_days' => 'مهلت اعتبار رمز اولیه (روز)',
             'registration_open' => 'ثبت‌نام آزاد دانشجو',
-            'notification_retention_days' => 'نگهداری اعلان‌های خوانده‌نشده (روز)',
+            'notification_retention_days' => 'نگهداری اعلان‌ها (روز)',
         ][$key] ?? 'تنظیم سفارشی';
     }
 
@@ -168,6 +194,9 @@ class SettingResource extends BaseResource
 
         return array_flip([
             'guest_default_nights' => 'شمار شب‌های پیش‌فرض میهمان',
+            'guest_request_window_days' => 'بازهٔ درخواست میهمان (روز)',
+            'guest_request_max_nights' => 'حداکثر شب هر درخواست میهمان',
+            'guest_requests_per_week_limit' => 'سقف درخواست میهمان در ۷ روز',
             'reservation_window_days' => 'بازهٔ رزرو سالن به روز',
             'reservation_max_active_per_user' => 'سقف رزرو فعال هر کاربر',
             'reservation_reserver_visibility' => 'نمایش اطلاعات رزروکننده',
@@ -175,7 +204,7 @@ class SettingResource extends BaseResource
             'initial_password_mode' => 'حالت رمز اولیهٔ دانشجو',
             'initial_password_ttl_days' => 'مهلت اعتبار رمز اولیه (روز)',
             'registration_open' => 'ثبت‌نام آزاد دانشجو',
-            'notification_retention_days' => 'نگهداری اعلان‌های خوانده‌نشده (روز)',
+            'notification_retention_days' => 'نگهداری اعلان‌ها (روز)',
         ])[$label] ?? $label;
     }
 }

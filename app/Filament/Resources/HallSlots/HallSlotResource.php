@@ -13,7 +13,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
@@ -29,11 +29,17 @@ class HallSlotResource extends BaseResource
 {
     protected static ?string $model = HallSlot::class;
 
+    protected static ?string $permissionPrefix = 'hall_slots';
+
     protected static string $modelLabelCode = '0633062706460633';
 
     protected static string $pluralModelLabelCode = '063306270646063306470627';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static string|\UnitEnum|null $navigationGroup = "\u{062E}\u{062F}\u{0645}\u{0627}\u{062A} \u{062F}\u{0627}\u{0646}\u{0634}\u{062C}\u{0648}\u{06CC}\u{06CC}";
+
+    protected static ?string $navigationParentItem = "\u{0648}\u{0631}\u{0632}\u{0634} \u{0648} \u{0631}\u{0632}\u{0631}\u{0648}";
 
     public static function form(Schema $schema): Schema
     {
@@ -42,12 +48,19 @@ class HallSlotResource extends BaseResource
             Select::make('weekday')->label('روز هفته')->options(self::weekdayOptions())
                 ->visible(fn (string $operation): bool => $operation === 'edit')
                 ->required(fn (string $operation): bool => $operation === 'edit'),
-            CheckboxList::make('weekdays')->label('روزهای هفته')->options(self::weekdayOptions())
-                ->columns(4)->bulkToggleable()
+            Repeater::make('schedules')->label('برنامه زمانی هفتگی')
+                ->schema([
+                    Select::make('weekday')->label('روز هفته')->options(self::weekdayOptions())
+                        ->disableOptionsWhenSelectedInSiblingRepeaterItems()->required(),
+                    TimePicker::make('start_time')->label('ساعت آغاز')->required(),
+                    TimePicker::make('end_time')->label('ساعت پایان')->required()->after('start_time'),
+                ])
+                ->columns(3)->minItems(1)->maxItems(7)
+                ->addActionLabel('افزودن روز جدید')
                 ->visible(fn (string $operation): bool => $operation === 'create')
-                ->required(fn (string $operation): bool => $operation === 'create')->minItems(1),
-            TimePicker::make('start_time')->label('ساعت آغاز')->required(),
-            TimePicker::make('end_time')->label('ساعت پایان')->required()->after('start_time'),
+                ->required(fn (string $operation): bool => $operation === 'create'),
+            TimePicker::make('start_time')->label('ساعت آغاز')->required(fn (string $operation): bool => $operation === 'edit'),
+            TimePicker::make('end_time')->label('ساعت پایان')->required(fn (string $operation): bool => $operation === 'edit')->after('start_time'),
             Toggle::make('is_active')->label('فعال')->required(),
         ]);
     }

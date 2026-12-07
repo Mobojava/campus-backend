@@ -26,33 +26,39 @@ class HallResource extends BaseResource
 {
     protected static ?string $model = Hall::class;
 
+    protected static ?string $permissionPrefix = 'halls';
+
     protected static string $modelLabelCode = '0633062706440646';
 
     protected static string $pluralModelLabelCode = '0633062706440646';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static string|\UnitEnum|null $navigationGroup = "\u{062E}\u{062F}\u{0645}\u{0627}\u{062A} \u{062F}\u{0627}\u{0646}\u{0634}\u{062C}\u{0648}\u{06CC}\u{06CC}";
+
+    protected static ?string $navigationParentItem = "\u{0648}\u{0631}\u{0632}\u{0634} \u{0648} \u{0631}\u{0632}\u{0631}\u{0648}";
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->label('ظ†ط§ظ… ط³ط§ظ„ظ†')
+                    ->label('نام سالن')
                     ->required(),
                 Select::make('type')
-                    ->label('ظ†ظˆط¹ ط³ط§ظ„ظ†')
-                    ->options(['multi_purpose' => 'ع†ظ†ط¯ظ…ظ†ط¸ظˆط±ظ‡', 'gym' => 'ظˆط±ط²ط´غŒ'])
+                    ->label('نوع سالن')
+                    ->options(['multi_purpose' => 'چندمنظوره', 'gym' => 'ورزشی'])
                     ->required(),
                 Select::make('sports')
-                    ->label('ط±ط´طھظ‡â€Œظ‡ط§غŒ ظˆط±ط²ط´غŒ')
+                    ->label('رشته‌های ورزشی')
                     ->relationship('sports', 'name')
                     ->multiple()
                     ->preload(),
                 Textarea::make('description')
-                    ->label('ط´ط±ط­')
+                    ->label('شرح')
                     ->columnSpanFull(),
                 Toggle::make('is_active')
-                    ->label('ظپط¹ط§ظ„')
+                    ->label('فعال')
                     ->required(),
             ]);
     }
@@ -62,29 +68,27 @@ class HallResource extends BaseResource
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('ظ†ط§ظ… ط³ط§ظ„ظ†')
+                    ->label('نام سالن')
                     ->searchable(),
                 TextColumn::make('type')
-                    ->label('ظ†ظˆط¹ ط³ط§ظ„ظ†')
-                    ->formatStateUsing(fn (string $state): string => ['multi_purpose' => 'ع†ظ†ط¯ظ…ظ†ط¸ظˆط±ظ‡', 'gym' => 'ظˆط±ط²ط´غŒ'][$state] ?? $state)
+                    ->label('نوع سالن')
+                    ->formatStateUsing(fn (string $state): string => ['multi_purpose' => 'چندمنظوره', 'gym' => 'ورزشی'][$state] ?? $state)
                     ->badge(),
                 IconColumn::make('is_active')
-                    ->label('ظˆط¶ط¹غŒطھ')
+                    ->label('وضعیت')
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->label('ط²ظ…ط§ظ† ط«ط¨طھ')
+                    ->label('زمان ثبت')
                     ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->label('ط²ظ…ط§ظ† ظˆغŒط±ط§غŒط´')
+                    ->label('زمان ویرایش')
                     ->formatStateUsing(fn ($state): ?string => JalaliDate::format($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->recordActions([
                 EditAction::make()->extraModalFooterActions([HelpActions::make('راهنمای سالن‌ها', 'filament.help.halls', 'editHelp')]),
                 DeleteAction::make(),

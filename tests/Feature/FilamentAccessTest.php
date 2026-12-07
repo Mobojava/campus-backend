@@ -22,7 +22,7 @@ class FilamentAccessTest extends TestCase
 
         auth()->logout();
 
-        $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']))
+        $this->actingAs(User::factory()->admin()->create())
             ->get('/admin')->assertOk();
     }
 }
