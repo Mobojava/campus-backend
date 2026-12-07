@@ -8,7 +8,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
-#[Group('احراز هویت و کپچا', weight: 1)]
+#[Group(
+    name: 'کپچای ثبت‌نام و ورود محلی',
+    description: 'این endpoint فقط برای ثبت‌نام و ورود محلی مستند شده است. در ورود با WebView ساماد از کپچا یا گذرواژهٔ محلی استفاده نمی‌شود.',
+    weight: 3,
+)]
 class CaptchaController extends Controller
 {
     /** دریافت تصویر کپچا و کلید لازم برای ثبت‌نام و ورود. */
@@ -29,6 +33,11 @@ class CaptchaController extends Controller
         }
 
         imagestring($image, 5, 48, 21, $answer, $ink);
+        $scaled = imagescale($image, 540, 180, IMG_BICUBIC);
+        if ($scaled !== false) {
+            imagedestroy($image);
+            $image = $scaled;
+        }
         ob_start();
         imagepng($image);
         $png = ob_get_clean();
