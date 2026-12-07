@@ -8,40 +8,47 @@ use App\Models\Hall;
 use App\Models\Setting;
 use App\Models\Sport;
 use App\Models\User;
+use App\Support\PermissionCatalog;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $superAdminPassword = $this->superAdminInitialPassword();
+
         $fa = static fn (string $codePoints): string => mb_convert_encoding(hex2bin(str_replace(' ', '', $codePoints)), 'UTF-8', 'UTF-16BE');
 
-        User::updateOrCreate(
+        $superAdmin = User::updateOrCreate(
             ['national_id' => '0000000000'],
             [
                 'first_name' => $fa('0645 062F 06CC 0631'),
                 'last_name' => $fa('0633 0627 0645 0627 0646 0647'),
-                'student_number' => 'admin',
-                'password' => 'ChangeMe@123',
+                'student_number' => '1001',
+                'password' => $superAdminPassword,
                 'gender' => 'male',
                 'role' => 'admin',
                 'status' => 'active',
             ],
         );
+        $superAdmin->forceFill(['must_change_password' => true])->save();
+        $superAdmin->assignRole(PermissionCatalog::SUPER_ADMIN);
 
         if (app()->environment('local')) {
-            User::updateOrCreate(
+            $testAdmin = User::updateOrCreate(
                 ['national_id' => '1111111111'],
                 [
                     'first_name' => 'تست',
                     'last_name' => 'ادمین',
-                    'student_number' => 'test001',
+                    'student_number' => '1002',
                     'password' => '123456789',
                     'gender' => 'male',
                     'role' => 'admin',
                     'status' => 'active',
                 ],
             );
+            $testAdmin->assignRole(PermissionCatalog::SUPER_ADMIN);
         }
 
         $categoryGroups = [
@@ -78,8 +85,31 @@ class DatabaseSeeder extends Seeder
         Dormitory::firstOrCreate(['name' => $fa('062E 0648 0627 0628 06AF 0627 0647 0020 067E 0633 0631 0627 0646 0647 0020 06F1')], ['gender' => 'male']);
         Dormitory::firstOrCreate(['name' => $fa('062E 0648 0627 0628 06AF 0627 0647 0020 067E 0633 0631 0627 0646 0647 0020 06F2')], ['gender' => 'male']);
 
-        foreach (['guest_default_nights' => '1', 'app_min_version' => '1.0.0', 'app_download_url' => ''] as $key => $value) {
+        foreach ([
+            'guest_default_nights' => '1',
+            'guest_request_window_days' => '7',
+            'guest_request_max_nights' => '1',
+            'guest_requests_per_week_limit' => null,
+            'reservation_window_days' => '7',
+            'reservation_max_active_per_user' => '2',
+            'reservation_game_duration_minutes' => '60',
+        ] as $key => $value) {
             Setting::firstOrCreate(['key' => $key], ['value' => $value]);
         }
+    }
+
+    private function superAdminInitialPassword(): string
+    {
+        if (app()->environment('local')) {
+            return 'ChangeMe@123';
+        }
+
+        $password = (string) config('app.superadmin_initial_password');
+
+        if ($password === '') {
+            throw new RuntimeException('SUPERADMIN_INITIAL_PASSWORD must be set before seeding outside the local environment.');
+        }
+
+        return $password;
     }
 }
