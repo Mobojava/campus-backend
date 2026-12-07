@@ -53,7 +53,7 @@ class AppReleaseService
     }
 
     /**
-     * @param  array{version_name: string, version_code: int|string, release_notes?: string|null, is_mandatory?: bool, is_active?: bool}  $data
+     * @param  array{version_name: string, version_code: int|string, release_notes?: string|null, external_download_url?: string|null, is_mandatory?: bool, is_active?: bool}  $data
      */
     public function create(array $data, string $path, ?int $uploadedBy): AppRelease
     {
@@ -67,6 +67,7 @@ class AppReleaseService
                 'version_name' => $data['version_name'],
                 'version_code' => $versionCode,
                 'apk_path' => $path,
+                'external_download_url' => $data['external_download_url'] ?? null,
                 'apk_size' => $meta['apk_size'],
                 'sha256' => $meta['sha256'],
                 'release_notes' => $data['release_notes'] ?? null,
@@ -92,7 +93,7 @@ class AppReleaseService
     }
 
     /**
-     * @param  array{release_notes?: string|null, is_mandatory?: bool, is_active?: bool}  $data
+     * @param  array{release_notes?: string|null, external_download_url?: string|null, is_mandatory?: bool, is_active?: bool}  $data
      */
     public function update(AppRelease $release, array $data): AppRelease
     {
@@ -185,7 +186,7 @@ class AppReleaseService
 
         if (filled($configuredPackage) && filled($inspection['package']) && $configuredPackage !== $inspection['package']) {
             throw ValidationException::withMessages([
-                'apk' => 'نام بستهٔ APK با بستهٔ موردانتظار سامانه یکسان نیست.',
+                'apk' => 'این فایل متعلق به برنامهٔ دیگری است ('.$inspection['package'].')؛ فقط APK آراد با بستهٔ '.$configuredPackage.' قابل بارگذاری است.',
             ]);
         }
 

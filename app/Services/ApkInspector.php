@@ -8,7 +8,7 @@ use Throwable;
 class ApkInspector
 {
     /**
-     * @return array{version_code: int|null, package: string|null}
+     * @return array{version_code: int|null, version_name: string|null, package: string|null}
      */
     public function inspect(string $absolutePath): array
     {
@@ -21,10 +21,11 @@ class ApkInspector
 
         if ($badging !== null) {
             $versionCode = preg_match("/versionCode='(\\d+)'/", $badging, $codeMatch) ? (int) $codeMatch[1] : null;
+            $versionName = preg_match("/versionName='([^']+)'/", $badging, $nameMatch) ? $nameMatch[1] : null;
             $package = preg_match("/package: name='([^']+)'/", $badging, $packageMatch) ? $packageMatch[1] : null;
 
-            if ($versionCode !== null || $package !== null) {
-                return ['version_code' => $versionCode, 'package' => $package];
+            if ($versionCode !== null || $versionName !== null || $package !== null) {
+                return ['version_code' => $versionCode, 'version_name' => $versionName, 'package' => $package];
             }
         }
 
@@ -33,14 +34,16 @@ class ApkInspector
 
         if ($versionOutput !== null && is_numeric(trim($versionOutput))) {
             $packageOutput = $this->run([$analyzer, 'manifest', 'application-id', $absolutePath]);
+            $nameOutput = $this->run([$analyzer, 'manifest', 'version-name', $absolutePath]);
 
             return [
                 'version_code' => (int) trim($versionOutput),
+                'version_name' => $nameOutput !== null ? trim($nameOutput) : null,
                 'package' => $packageOutput !== null ? trim($packageOutput) : null,
             ];
         }
 
-        return ['version_code' => null, 'package' => null];
+        return ['version_code' => null, 'version_name' => null, 'package' => null];
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Filament\Resources\AppReleases\Pages\ManageAppReleases;
 use App\Models\ActivityLog;
 use App\Models\AppRelease;
 use App\Models\User;
+use App\Services\ApkInspector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -63,6 +64,65 @@ class AppReleasePanelTest extends TestCase
         $this->assertSame($release->apk_size, $log->properties['apk_size']);
     }
 
+    public function test_uploading_an_apk_prefills_the_version_fields_from_its_manifest(): void
+    {
+        $this->mock(ApkInspector::class)
+            ->shouldReceive('inspect')
+            ->andReturn(['version_code' => 5, 'version_name' => '1.0.4', 'package' => 'ir.arad.student']);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(ManageAppReleases::class)
+            ->mountAction('create')
+            ->fillForm([
+                'apk' => UploadedFile::fake()->createWithContent('arad.apk', $this->apkBytes()),
+            ])
+            ->assertActionDataSet([
+                'version_name' => '1.0.4',
+                'version_code' => 5,
+            ]);
+    }
+
+    public function test_admin_can_store_an_optional_external_download_url(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(ManageAppReleases::class)
+            ->callAction('create', data: [
+                'apk' => UploadedFile::fake()->createWithContent('campus.apk', $this->apkBytes()),
+                'version_name' => '2.5.0',
+                'version_code' => 25,
+                'release_notes' => 'تغییرات نسخهٔ تازه',
+                'external_download_url' => 'https://cafebazaar.ir/app/ir.arad.student',
+                'is_mandatory' => false,
+                'is_active' => true,
+            ])
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(
+            'https://cafebazaar.ir/app/ir.arad.student',
+            AppRelease::query()->sole()->external_download_url,
+        );
+    }
+
+    public function test_external_download_url_must_be_https(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(ManageAppReleases::class)
+            ->callAction('create', data: [
+                'apk' => UploadedFile::fake()->createWithContent('campus.apk', $this->apkBytes()),
+                'version_name' => '2.5.0',
+                'version_code' => 25,
+                'external_download_url' => 'http://example.test/app.apk',
+                'is_mandatory' => false,
+                'is_active' => true,
+            ])
+            ->assertHasFormErrors(['external_download_url']);
+
+        $this->assertDatabaseCount('app_releases', 0);
+    }
+
     public function test_non_apk_content_is_rejected_and_nothing_is_stored(): void
     {
         $this->actingAs($this->admin());
@@ -117,6 +177,54 @@ class AppReleasePanelTest extends TestCase
         $this->assertDatabaseCount('app_releases', 1);
     }
 
+    public function test_apk_from_another_package_is_rejected(): void
+    {
+        config(['app_releases.package_name' => 'ir.arad.student']);
+
+        $this->mock(ApkInspector::class)
+            ->shouldReceive('inspect')
+            ->atLeast()->once()
+            ->andReturn(['version_code' => 1039, 'package' => 'ir.mservices.market']);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(ManageAppReleases::class)
+            ->callAction('create', data: [
+                'apk' => UploadedFile::fake()->createWithContent('campus.apk', $this->apkBytes()),
+                'version_name' => '1.0.1',
+                'version_code' => 1039,
+                'is_mandatory' => false,
+                'is_active' => true,
+            ])
+            ->assertHasErrors(['apk']);
+
+        $this->assertDatabaseCount('app_releases', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_apk_version_code_must_match_the_submitted_version_code(): void
+    {
+        $this->mock(ApkInspector::class)
+            ->shouldReceive('inspect')
+            ->atLeast()->once()
+            ->andReturn(['version_code' => 1039, 'package' => 'ir.arad.student']);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(ManageAppReleases::class)
+            ->callAction('create', data: [
+                'apk' => UploadedFile::fake()->createWithContent('campus.apk', $this->apkBytes()),
+                'version_name' => '1.0.1',
+                'version_code' => 2,
+                'is_mandatory' => false,
+                'is_active' => true,
+            ])
+            ->assertHasErrors(['version_code']);
+
+        $this->assertDatabaseCount('app_releases', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
     public function test_admin_can_deactivate_a_release_and_the_change_is_logged(): void
     {
         $admin = $this->admin();
@@ -127,6 +235,7 @@ class AppReleasePanelTest extends TestCase
         Livewire::test(ManageAppReleases::class)
             ->callTableAction('edit', $release, data: [
                 'release_notes' => 'به دلیل مشکل در نسخه غیرفعال شد.',
+                'external_download_url' => 'https://example.test/app.apk',
                 'is_mandatory' => true,
                 'is_active' => false,
             ])
@@ -136,6 +245,7 @@ class AppReleasePanelTest extends TestCase
 
         $this->assertFalse($release->is_active);
         $this->assertTrue($release->is_mandatory);
+        $this->assertSame('https://example.test/app.apk', $release->external_download_url);
         $this->assertSame('به دلیل مشکل در نسخه غیرفعال شد.', $release->release_notes);
         $this->assertSame('apk/release-11.apk', $release->apk_path);
 

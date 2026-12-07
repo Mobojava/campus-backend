@@ -18,6 +18,7 @@ class AppRelease extends Model
         'version_name',
         'version_code',
         'apk_path',
+        'external_download_url',
         'apk_size',
         'sha256',
         'release_notes',

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\AppRelease;
-use App\Models\AppUpdate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -23,10 +22,8 @@ class AppReleaseApiTest extends TestCase
 
     public function test_version_endpoint_keeps_legacy_keys_and_adds_release_data(): void
     {
-        $this->createLegacyUpdate();
-
         $this->createRelease(20, mandatory: true);
-        $this->createRelease(24, versionName: '2.4.0');
+        $this->createRelease(24, versionName: '2.4.0', externalUrl: 'https://example.test/app.apk');
 
         $this->getJson('/api/app/version?current_version=2.3.0')
             ->assertOk()
@@ -35,7 +32,7 @@ class AppReleaseApiTest extends TestCase
             ->assertJsonPath('data.app_min_version', null)
             ->assertJsonPath('data.update_available', true)
             ->assertJsonPath('data.update_required', false)
-            ->assertJsonPath('data.description', 'نسخهٔ آزمایشی')
+            ->assertJsonPath('data.description', 'یادداشت نسخهٔ 24')
             ->assertJsonPath('data.app_download_url', 'https://example.test/app.apk')
             ->assertJsonPath('data.latest_version_code', 24)
             ->assertJsonPath('data.latest_version_name', '2.4.0')
@@ -43,8 +40,41 @@ class AppReleaseApiTest extends TestCase
             ->assertJsonPath('data.release_notes', 'یادداشت نسخهٔ 24')
             ->assertJsonPath('data.apk_size', fn (int $size): bool => $size > 0)
             ->assertJsonPath('data.apk_sha256', fn (string $hash): bool => preg_match('/\A[0-9a-f]{64}\z/', $hash) === 1)
+            ->assertJsonPath('data.external_download_url', 'https://example.test/app.apk')
             ->assertJsonPath('data.is_mandatory', false)
             ->assertJsonPath('data.download_url', fn (string $url): bool => str_ends_with($url, '/api/app/download/24'));
+    }
+
+    public function test_legacy_download_url_falls_back_to_server_download_when_no_external_url_is_set(): void
+    {
+        $this->createRelease(24, versionName: '2.4.0');
+
+        $this->getJson('/api/app/version?current_version=2.3.0')
+            ->assertOk()
+            ->assertJsonPath('data.app_download_url', fn (string $url): bool => str_ends_with($url, '/api/app/download/24'))
+            ->assertJsonPath('data.external_download_url', null);
+    }
+
+    public function test_mandatory_release_derives_legacy_required_keys(): void
+    {
+        $this->createRelease(24, versionName: '2.4.0', mandatory: true);
+
+        $this->getJson('/api/app/version?current_version=2.3.0')
+            ->assertOk()
+            ->assertJsonPath('data.update_available', true)
+            ->assertJsonPath('data.update_required', true)
+            ->assertJsonPath('data.app_min_version', '2.4.0')
+            ->assertJsonPath('data.is_mandatory', true);
+    }
+
+    public function test_installed_release_reports_no_update(): void
+    {
+        $this->createRelease(24, versionName: '2.4.0');
+
+        $this->getJson('/api/app/version?current_version=2.4.0')
+            ->assertOk()
+            ->assertJsonPath('data.update_available', false)
+            ->assertJsonPath('data.update_required', false);
     }
 
     public function test_version_endpoint_returns_null_release_keys_when_no_active_release_exists(): void
@@ -54,6 +84,8 @@ class AppReleaseApiTest extends TestCase
         $this->getJson('/api/app/version')
             ->assertOk()
             ->assertJsonPath('data.app_latest_version', '1.0.0')
+            ->assertJsonPath('data.description', null)
+            ->assertJsonPath('data.app_download_url', '')
             ->assertJsonPath('data.latest_version_code', null)
             ->assertJsonPath('data.latest_version_name', null)
             ->assertJsonPath('data.min_required_version_code', null)
@@ -61,6 +93,7 @@ class AppReleaseApiTest extends TestCase
             ->assertJsonPath('data.apk_size', null)
             ->assertJsonPath('data.apk_sha256', null)
             ->assertJsonPath('data.download_url', null)
+            ->assertJsonPath('data.external_download_url', null)
             ->assertJsonPath('data.is_mandatory', null);
     }
 
@@ -125,17 +158,7 @@ class AppReleaseApiTest extends TestCase
         $this->get('/download/latest')->assertNotFound();
     }
 
-    private function createLegacyUpdate(): AppUpdate
-    {
-        return AppUpdate::create([
-            'version' => '2.4.0',
-            'description' => 'نسخهٔ آزمایشی',
-            'download_url' => 'https://example.test/app.apk',
-            'is_mandatory' => false,
-        ]);
-    }
-
-    private function createRelease(int $versionCode, bool $active = true, bool $mandatory = false, ?string $versionName = null): AppRelease
+    private function createRelease(int $versionCode, bool $active = true, bool $mandatory = false, ?string $versionName = null, ?string $externalUrl = null): AppRelease
     {
         $bytes = $this->apkBytes();
         $path = 'apk/release-'.$versionCode.'.apk';
@@ -145,6 +168,7 @@ class AppReleaseApiTest extends TestCase
             'version_name' => $versionName ?? '2.'.$versionCode.'.0',
             'version_code' => $versionCode,
             'apk_path' => $path,
+            'external_download_url' => $externalUrl,
             'apk_size' => strlen($bytes),
             'sha256' => hash('sha256', $bytes),
             'release_notes' => 'یادداشت نسخهٔ '.$versionCode,
