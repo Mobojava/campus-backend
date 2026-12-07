@@ -10,6 +10,7 @@ use App\Models\Hall;
 use App\Models\Reservation;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\GameSlots;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -45,20 +46,42 @@ class HallController extends Controller
         }
 
         $weekday = ($date->isoWeekday() + 1) % 7;
+        $duration = GameSlots::durationMinutes();
         $slots = $hall->slots()->where('weekday', $weekday)->where('is_active', true)
             ->with(['reservations' => fn ($query) => $query->whereDate('reserve_date', $date)->where('is_active', true)])
             ->orderBy('start_time')->get();
 
+        $now = now(self::TIMEZONE)->format('H:i:s');
+
         return response()->json([
             'date' => $date->toDateString(),
             'weekday' => $weekday,
-            'data' => $slots->map(fn ($slot) => [
-                'id' => $slot->id,
-                'start_time' => substr((string) $slot->start_time, 0, 5),
-                'end_time' => substr((string) $slot->end_time, 0, 5),
-                'is_available' => $slot->reservations->isEmpty()
-                    && ! ($date->isToday() && $slot->start_time <= now(self::TIMEZONE)->format('H:i:s')),
-            ]),
+            'data' => $slots->map(function ($slot) use ($date, $duration, $now): array {
+                $times = collect(GameSlots::blocks($slot, $duration))
+                    ->map(function (array $block) use ($slot, $date, $now): array {
+                        $reserved = $slot->reservations->contains(
+                            fn ($reservation): bool => $reservation->start_time === null
+                                || substr((string) $reservation->start_time, 0, 5) === substr($block['start'], 0, 5),
+                        );
+                        $past = $date->isToday() && $block['start'] <= $now;
+
+                        return [
+                            'start_time' => substr($block['start'], 0, 5),
+                            'end_time' => substr($block['end'], 0, 5),
+                            'is_available' => ! $reserved && ! $past,
+                        ];
+                    })
+                    ->values()
+                    ->all();
+
+                return [
+                    'id' => $slot->id,
+                    'start_time' => substr((string) $slot->start_time, 0, 5),
+                    'end_time' => substr((string) $slot->end_time, 0, 5),
+                    'is_available' => collect($times)->contains(fn (array $time): bool => $time['is_available']),
+                    'times' => $times,
+                ];
+            }),
         ]);
     }
 
@@ -71,7 +94,11 @@ class HallController extends Controller
         abort_if($user->role !== 'student' || $user->status !== 'active', 403, 'حساب فعال دانشجویی برای این درخواست لازم است.');
         $today = now(self::TIMEZONE)->startOfDay();
         $from = Carbon::createFromFormat('!Y-m-d', $request->validated('from', $today->toDateString()), self::TIMEZONE);
-        $windowDays = $this->reservationWindowDays();
+        $settings = Setting::query()
+            ->whereIn('key', ['reservation_window_days', 'reservation_max_active_per_user', 'reservation_reserver_visibility', 'reservation_game_duration_minutes'])
+            ->pluck('value', 'key');
+        $windowDays = max(1, (int) ($settings['reservation_window_days'] ?? 7));
+        $duration = GameSlots::normalizeDuration($settings['reservation_game_duration_minutes'] ?? null);
         $to = $today->copy()->addDays($windowDays - 1);
 
         if ($from->lt($today) || $from->gt($to)) {
@@ -96,7 +123,6 @@ class HallController extends Controller
         $slots = $hall->slots()
             ->where('is_active', true)
             ->whereIn('weekday', $weekdays)
-            ->with('hall:id,name')
             ->orderBy('start_time')
             ->get();
 
@@ -106,7 +132,7 @@ class HallController extends Controller
             ->where('is_active', true)
             ->with(['user:id,first_name,last_name', 'sport:id,name'])
             ->get()
-            ->keyBy(fn (Reservation $reservation): string => $reservation->reserve_date->toDateString().':'.$reservation->hall_slot_id);
+            ->groupBy(fn (Reservation $reservation): string => $reservation->reserve_date->toDateString().':'.$reservation->hall_slot_id);
 
         $activeCount = $user->reservations()
             ->where('is_active', true)
@@ -118,24 +144,61 @@ class HallController extends Controller
                     });
             })
             ->count();
-        $maximum = $this->maximumActiveReservations();
-        $visibility = Setting::query()->where('key', 'reservation_reserver_visibility')->value('value') ?? 'masked';
+        $maximum = max(0, (int) ($settings['reservation_max_active_per_user'] ?? 2));
+        $visibility = $settings['reservation_reserver_visibility'] ?? 'masked';
 
-        $days = collect(range(0, $windowDays - 1))->map(function (int $offset) use ($from, $slots, $reservations, $user, $visibility): array {
+        $days = collect(range(0, $windowDays - 1))->map(function (int $offset) use ($from, $slots, $reservations, $user, $visibility, $duration): array {
             $date = $from->copy()->addDays($offset);
             $weekday = ($date->isoWeekday() + 1) % 7;
+            $now = now(self::TIMEZONE)->format('H:i:s');
 
             return [
                 'date' => $date->toDateString(),
                 'weekday' => $weekday,
                 'weekday_label' => self::weekdayLabel($weekday),
-                'slots' => $slots->where('weekday', $weekday)->map(function ($slot) use ($date, $reservations, $user, $visibility): array {
-                    $reservation = $reservations->get($date->toDateString().':'.$slot->id);
-                    $past = $date->isToday() && $slot->start_time <= now(self::TIMEZONE)->format('H:i:s');
+                'slots' => $slots->where('weekday', $weekday)->map(function ($slot) use ($date, $reservations, $user, $visibility, $duration, $now): array {
+                    $slotReservations = $reservations->get($date->toDateString().':'.$slot->id, collect());
+
+                    $times = collect(GameSlots::blocks($slot, $duration))->map(function (array $block) use ($slotReservations, $date, $user, $visibility, $now): array {
+                        $blockStart = substr($block['start'], 0, 5);
+                        $reservation = $slotReservations->first(fn (Reservation $reservation): bool => $reservation->start_time === null
+                            || substr((string) $reservation->start_time, 0, 5) === $blockStart);
+                        $past = $date->isToday() && $block['start'] <= $now;
+                        $status = match (true) {
+                            $past => 'past',
+                            ! $reservation => 'available',
+                            $reservation->user_id === $user->id => 'mine',
+                            default => 'reserved',
+                        };
+
+                        return [
+                            'start_time' => $blockStart,
+                            'end_time' => substr($block['end'], 0, 5),
+                            'status' => $status,
+                            'reservation' => match ($status) {
+                                'past', 'available' => null,
+                                'reserved' => [
+                                    'reserver_name' => $this->reserverName($reservation, (string) $visibility),
+                                    'sport' => $reservation->sport ? ['id' => $reservation->sport->id, 'name' => $reservation->sport->name] : null,
+                                    'team_size' => $reservation->team_size,
+                                ],
+                                'mine' => [
+                                    'id' => $reservation->id,
+                                    'sport' => $reservation->sport ? ['id' => $reservation->sport->id, 'name' => $reservation->sport->name] : null,
+                                    'team_size' => $reservation->team_size,
+                                    'note' => $reservation->note,
+                                    'can_cancel' => $this->canCancel($reservation, $block['start']),
+                                ],
+                                default => null,
+                            },
+                        ];
+                    })->values();
+
+                    $statuses = $times->pluck('status');
                     $status = match (true) {
-                        $past => 'past',
-                        ! $reservation => 'available',
-                        $reservation->user_id === $user->id => 'mine',
+                        $statuses->isEmpty(), $statuses->every(fn (string $value): bool => $value === 'past') => 'past',
+                        $statuses->contains('available') => 'available',
+                        $statuses->contains('mine') => 'mine',
                         default => 'reserved',
                     };
 
@@ -144,22 +207,8 @@ class HallController extends Controller
                         'start_time' => substr((string) $slot->start_time, 0, 5),
                         'end_time' => substr((string) $slot->end_time, 0, 5),
                         'status' => $status,
-                        'reservation' => match ($status) {
-                            'past', 'available' => null,
-                            'reserved' => [
-                                'reserver_name' => $this->reserverName($reservation, (string) $visibility),
-                                'sport' => $reservation->sport ? ['id' => $reservation->sport->id, 'name' => $reservation->sport->name] : null,
-                                'team_size' => $reservation->team_size,
-                            ],
-                            'mine' => [
-                                'id' => $reservation->id,
-                                'sport' => $reservation->sport ? ['id' => $reservation->sport->id, 'name' => $reservation->sport->name] : null,
-                                'team_size' => $reservation->team_size,
-                                'note' => $reservation->note,
-                                'can_cancel' => $this->canCancel($reservation, (string) $slot->start_time),
-                            ],
-                            default => null,
-                        },
+                        'reservation' => $times->count() === 1 ? $times->first()['reservation'] : null,
+                        'times' => $times->all(),
                     ];
                 })->values()->all(),
             ];

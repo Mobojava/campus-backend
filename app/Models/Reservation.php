@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Reservation extends Model
 {
-    protected $fillable = ['hall_slot_id', 'user_id', 'sport_id', 'reserve_date', 'team_size', 'note', 'is_active', 'cancelled_at'];
+    protected $fillable = ['hall_slot_id', 'user_id', 'sport_id', 'reserve_date', 'start_time', 'end_time', 'team_size', 'note', 'is_active', 'cancelled_at'];
 
     protected function casts(): array
     {

@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\Sport;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Support\GameSlots;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -73,8 +74,40 @@ class ReservationController extends Controller
             return response()->json(['message' => 'این سانس در روز انتخاب‌شده برگزار نمی‌شود.'], 422);
         }
 
-        if ($reserveDate->isToday() && $slot->start_time <= now(self::TIMEZONE)->format('H:i:s')) {
+        $blocks = GameSlots::blocks($slot);
+        $requestedStart = GameSlots::normalizeStartTime($request->input('start_time'));
+
+        if ($blocks === []) {
+            return response()->json(['message' => 'این سانس بازهٔ قابل رزرو ندارد.'], 422);
+        }
+
+        if ($requestedStart === null && count($blocks) > 1) {
+            return response()->json(['message' => 'زمان بازی را انتخاب کنید.'], 422);
+        }
+
+        $block = $requestedStart === null
+            ? $blocks[0]
+            : collect($blocks)->first(fn (array $block): bool => substr($block['start'], 0, 5) === substr($requestedStart, 0, 5));
+
+        if ($block === null) {
+            return response()->json(['message' => 'زمان انتخاب‌شده جزو بازه‌های این سانس نیست.'], 422);
+        }
+
+        if ($reserveDate->isToday() && $block['start'] <= now(self::TIMEZONE)->format('H:i:s')) {
             return response()->json(['message' => 'زمان شروع این سانس گذشته است و امکان رزرو آن وجود ندارد.'], 422);
+        }
+
+        $alreadyReserved = Reservation::query()
+            ->where('hall_slot_id', $slot->id)
+            ->whereDate('reserve_date', $reserveDate->toDateString())
+            ->where('is_active', true)
+            ->where(function ($query) use ($block): void {
+                $query->whereNull('start_time')->orWhere('start_time', $block['start']);
+            })
+            ->exists();
+
+        if ($alreadyReserved) {
+            return response()->json(['message' => 'این زمان قبلاً رزرو شده است.'], 409);
         }
 
         $maxActiveReservations = $this->maximumActiveReservations();
@@ -97,6 +130,8 @@ class ReservationController extends Controller
             $reservation = DB::transaction(fn (): Reservation => Reservation::create([
                 'hall_slot_id' => $slot->id,
                 'reserve_date' => $reserveDate->toDateString(),
+                'start_time' => $block['start'],
+                'end_time' => $block['end'],
                 'sport_id' => $sportId,
                 'team_size' => $request->validated('team_size'),
                 'note' => $request->validated('note'),
@@ -109,7 +144,7 @@ class ReservationController extends Controller
                 throw $exception;
             }
 
-            return response()->json(['message' => 'این سانس قبلاً رزرو شده است.'], 409);
+            return response()->json(['message' => 'این زمان قبلاً رزرو شده است.'], 409);
         }
 
         $activityLogger->log('reservation.created', $reservation, userId: $user->id);

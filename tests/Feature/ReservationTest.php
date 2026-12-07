@@ -45,7 +45,7 @@ class ReservationTest extends TestCase
         ]))->assertOk()->assertJsonCount(1, 'data');
         $this->getJson('/api/halls')->assertOk();
         $this->postJson('/api/reservations', $payload)->assertStatus(409)
-            ->assertJsonPath('message', 'این سانس قبلاً رزرو شده است.');
+            ->assertJsonPath('message', 'این زمان قبلاً رزرو شده است.');
 
         $this->assertDatabaseCount('reservations', 1);
     }
@@ -119,6 +119,7 @@ class ReservationTest extends TestCase
             'student_number' => $user->student_number,
             'hall_slot_id' => $slot->id,
             'reserve_date' => Carbon::today()->toDateString(),
+            'start_time' => '09:00',
         ])->assertUnprocessable()->assertJsonPath('message', 'زمان شروع این سانس گذشته است و امکان رزرو آن وجود ندارد.');
         Carbon::setTestNow();
     }

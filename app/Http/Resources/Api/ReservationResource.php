@@ -19,10 +19,11 @@ class ReservationResource extends JsonResource
     public function toArray(Request $request): array
     {
         $date = Carbon::parse($this->reserve_date, 'Asia/Tehran');
-        $startTime = substr((string) $this->slot?->start_time, 0, 8);
+        $startTime = substr((string) (filled($this->start_time) ? $this->start_time : $this->slot?->start_time), 0, 8);
+        $endTime = substr((string) (filled($this->end_time) ? $this->end_time : $this->slot?->end_time), 0, 8);
         $canCancel = (bool) $this->is_active
             && ($date->isAfter(now('Asia/Tehran')->startOfDay())
-                || ($date->isToday() && $startTime > now('Asia/Tehran')->format('H:i:s')));
+                || ($date->isToday() && $startTime !== '' && $startTime > now('Asia/Tehran')->format('H:i:s')));
 
         return [
             'id' => $this->id,
@@ -30,8 +31,8 @@ class ReservationResource extends JsonResource
             'reserve_date' => $this->reserve_date?->toDateString(),
             'reserve_date_jalali' => JalaliDate::format($this->reserve_date, 'Y/m/d'),
             'weekday_label' => $this->slot ? self::weekdayLabel((int) $this->slot->weekday) : null,
-            'start_time' => $this->slot ? substr((string) $this->slot->start_time, 0, 5) : null,
-            'end_time' => $this->slot ? substr((string) $this->slot->end_time, 0, 5) : null,
+            'start_time' => $startTime !== '' ? substr($startTime, 0, 5) : null,
+            'end_time' => $endTime !== '' ? substr($endTime, 0, 5) : null,
             'is_active' => $this->is_active === null ? null : (bool) $this->is_active,
             'status' => $this->is_active ? 'active' : 'cancelled',
             'can_cancel' => $canCancel,
