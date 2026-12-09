@@ -62,23 +62,49 @@
                 icon="heroicon-o-arrow-up-tray"
             >
                 <div class="space-y-5">
-                    <div class="rounded-xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
-                        <label for="student-import-file" class="mb-2 block text-sm font-semibold text-gray-800 dark:text-gray-200">
-                            فایل اکسل یا CSV
-                        </label>
+                    <div class="rounded-2xl border border-dashed border-primary-300 bg-primary-50/60 p-5 dark:border-primary-700 dark:bg-primary-950/20 sm:p-8">
                         <input
                             id="student-import-file"
                             type="file"
                             wire:model="file"
                             accept=".xlsx,.csv,.xls"
-                            class="block w-full cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-primary-600 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                            class="peer sr-only"
                         >
-                        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                            حجم حداکثر ۱۰ مگابایت و حداکثر ۲۰٬۰۰۰ ردیف. فایل فقط برای پردازش در فضای خصوصی ذخیره و سپس حذف می‌شود.
+                        <label for="student-import-file" class="flex cursor-pointer flex-col items-center justify-center gap-4 rounded-xl px-4 py-6 text-center outline-none transition hover:bg-white/70 focus-within:ring-2 focus-within:ring-primary-500 dark:hover:bg-gray-900/60">
+                            <span class="flex size-16 items-center justify-center rounded-2xl bg-white text-primary-600 shadow-sm ring-1 ring-primary-200 dark:bg-gray-900 dark:text-primary-300 dark:ring-primary-800">
+                                <x-filament::icon icon="heroicon-o-cloud-arrow-up" class="size-8" />
+                            </span>
+                            <span class="space-y-1">
+                                <span class="block text-base font-bold text-gray-900 dark:text-white">برای انتخاب فایل کلیک کنید</span>
+                                <span class="block text-sm text-gray-600 dark:text-gray-300">فایل اکسل یا CSV را از رایانه انتخاب کنید</span>
+                            </span>
+                            <span class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm">انتخاب فایل</span>
+                        </label>
+                        <div wire:loading wire:target="file" class="mt-4 flex items-center justify-center gap-2 rounded-xl bg-white p-3 text-sm font-medium text-primary-700 dark:bg-gray-900 dark:text-primary-300">
+                            <x-filament::icon icon="heroicon-o-arrow-path" class="size-5 animate-spin" />
+                            در حال بارگذاری و بررسی فایل…
+                        </div>
+                        @if ($file !== null && $extension !== '')
+                            <div class="mt-4 flex items-center gap-3 rounded-xl border border-success-200 bg-white p-3 dark:border-success-800 dark:bg-gray-900">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-success-50 text-success-600 dark:bg-success-950/40 dark:text-success-300">
+                                    <x-filament::icon icon="heroicon-o-document-check" class="size-5" />
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block truncate text-sm font-semibold text-gray-900 dark:text-white">{{ $originalName !== '' ? $originalName : $file->getClientOriginalName() }}</span>
+                                    <span class="block text-xs text-success-700 dark:text-success-300">فایل آمادهٔ بررسی است</span>
+                                </span>
+                            </div>
+                        @endif
+                        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                            <span class="rounded-full bg-white px-3 py-1 dark:bg-gray-900">Excel: xlsx</span>
+                            <span class="rounded-full bg-white px-3 py-1 dark:bg-gray-900">CSV</span>
+                            <span class="rounded-full bg-white px-3 py-1 dark:bg-gray-900">حداکثر ۱۰ مگابایت</span>
+                        </div>
+                        <p class="mt-3 text-center text-xs text-gray-500 dark:text-gray-400">
+                            حداکثر ۲۰٬۰۰۰ ردیف. فایل فقط برای پردازش در فضای خصوصی ذخیره و پس از پایان پاک می‌شود.
                         </p>
-                        <div wire:loading wire:target="file" class="mt-2 text-xs text-primary-600 dark:text-primary-400">در حال بارگذاری فایل…</div>
                         @error('file')
-                            <p class="mt-2 text-sm font-medium text-red-600 dark:text-red-400">{{ $message }}</p>
+                            <p class="mt-3 rounded-lg bg-danger-50 p-3 text-center text-sm font-medium text-danger-700 dark:bg-danger-950/40 dark:text-danger-300">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -511,8 +537,12 @@
                                 </table>
                             </div>
 
-                            <label class="mt-4 flex items-start gap-2 text-sm text-red-900 dark:text-red-200">
-                                <input type="checkbox" class="mt-1 rounded" wire:model="skipRejected">
+                            <label for="student-import-skip-rejected" class="mt-4 flex cursor-pointer items-start gap-2 text-sm text-red-900 dark:text-red-200">
+                                <x-filament::input.checkbox
+                                    id="student-import-skip-rejected"
+                                    wire:model.live="skipRejected"
+                                    :disabled="$importInProgress"
+                                />
                                 <span>ردیف‌های خطادار رد شوند و بقیه ثبت شوند. (پیش‌فرض: خاموش)</span>
                             </label>
                         </div>
@@ -521,11 +551,63 @@
                     <x-filament::callout color="gray" icon="heroicon-o-shield-check">
                         <p class="text-sm">دانشجویان موجود فقط از نظر نام، نام خانوادگی، شمارهٔ همراه و نوع دوره به‌روزرسانی می‌شوند. گذرواژه، وضعیت فعال/مسدود، توکن‌ها و اتصال سماد هرگز تغییر نمی‌کنند. تعارض شمارهٔ دانشجویی و کد ملی با دو حساب مختلف، خطا محسوب می‌شود.</p>
                     </x-filament::callout>
+
+                    @if ($importInProgress)
+                        @php($importProgressPercent = $importTotal > 0 ? (int) floor(($importProcessed / $importTotal) * 100) : 0)
+                        <div
+                            class="rounded-2xl border border-primary-200 bg-primary-50/70 p-5 dark:border-primary-800 dark:bg-primary-950/30"
+                            role="status"
+                            aria-live="polite"
+                            x-data="{
+                                advanceImport() {
+                                    $wire.processNextImportChunk().then((hasMore) => {
+                                        if (hasMore) {
+                                            window.setTimeout(() => this.advanceImport(), 100);
+                                        }
+                                    }).catch(() => {});
+                                }
+                            }"
+                            x-init="$nextTick(() => advanceImport())"
+                        >
+                            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-white">در حال ثبت دانشجویان</h3>
+                                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">لطفاً این صفحه را تا پایان پردازش باز نگه دارید.</p>
+                                </div>
+                                <span class="rounded-full bg-white px-3 py-1 text-sm font-bold text-primary-700 dark:bg-gray-900 dark:text-primary-300">{{ number_format($importProgressPercent) }}٪</span>
+                            </div>
+                            <div
+                                class="h-3 overflow-hidden rounded-full bg-primary-100 dark:bg-gray-800"
+                                role="progressbar"
+                                aria-label="پیشرفت ثبت دانشجویان"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="{{ $importProgressPercent }}"
+                            >
+                                <div class="h-full rounded-full bg-primary-600 transition-all duration-300 dark:bg-primary-400" style="width: {{ $importProgressPercent }}%"></div>
+                            </div>
+                            <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-700 dark:text-gray-200">
+                                <span>{{ number_format($importProcessed) }} از {{ number_format($importTotal) }} ردیف سالم پردازش شده</span>
+                                <span class="font-semibold text-success-700 dark:text-success-300">{{ number_format($importNew) }} دانشجوی جدید اضافه شده</span>
+                                <span class="text-info-700 dark:text-info-300">{{ number_format($importUpdated) }} حساب به‌روزرسانی شده</span>
+                                @if ($importRejected > 0)
+                                    <span class="text-danger-700 dark:text-danger-300">{{ number_format($importRejected) }} ردیف خطادار رد می‌شود</span>
+                                @endif
+                            </div>
+                        </div>
+                    @elseif ($importFailure !== '')
+                        <x-filament::callout color="warning" icon="heroicon-o-exclamation-triangle">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <p class="text-sm">{{ $importFailure }}</p>
+                                <x-filament::button wire:click="resumeImport" icon="heroicon-o-play">ادامهٔ پردازش</x-filament::button>
+                            </div>
+                        </x-filament::callout>
+                    @endif
                 </div>
 
                 <x-slot name="footer">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <x-filament::button wire:click="goBack" color="gray" icon="heroicon-o-arrow-right">مرحلهٔ قبل</x-filament::button>
+                        <x-filament::button wire:click="goBack" color="gray" icon="heroicon-o-arrow-right" :disabled="$importInProgress">مرحلهٔ قبل</x-filament::button>
                         <div class="flex flex-wrap items-center gap-3">
                             <span class="text-xs text-gray-500 dark:text-gray-400">
                                 @if (! $this->canImport())
@@ -535,10 +617,12 @@
                             <x-filament::button
                                 wire:click="startImport"
                                 wire:loading.attr="disabled"
-                                :disabled="! $this->canImport()"
+                                wire:target="startImport"
+                                :disabled="! $this->canImport() || $importInProgress || $importFailure !== ''"
                                 icon="heroicon-o-check-circle"
                             >
-                                ثبت ایمپورت
+                                <span wire:loading.remove wire:target="startImport">ثبت ایمپورت</span>
+                                <span wire:loading wire:target="startImport">آماده‌سازی…</span>
                             </x-filament::button>
                         </div>
                     </div>

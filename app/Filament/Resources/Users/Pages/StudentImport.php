@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
+use Throwable;
 
 class StudentImport extends Page
 {
@@ -107,6 +108,27 @@ class StudentImport extends Page
 
     public bool $skipRejected = false;
 
+    #[Locked]
+    public bool $importInProgress = false;
+
+    #[Locked]
+    public int $importTotal = 0;
+
+    #[Locked]
+    public int $importProcessed = 0;
+
+    #[Locked]
+    public int $importNew = 0;
+
+    #[Locked]
+    public int $importUpdated = 0;
+
+    #[Locked]
+    public int $importRejected = 0;
+
+    #[Locked]
+    public string $importFailure = '';
+
     public string $patternName = '';
 
     public string $selectedPattern = '';
@@ -161,7 +183,7 @@ class StudentImport extends Page
             Action::make('cancelImport')
                 ->label('انصراف از ایمپورت')
                 ->color('danger')
-                ->visible(fn (): bool => $this->step < 5)
+                ->visible(fn (): bool => $this->step < 5 && ! $this->importInProgress && $this->importTotal === 0)
                 ->requiresConfirmation()
                 ->modalHeading('انصراف از ایمپورت')
                 ->modalDescription('فایل موقت و گزارش‌های این جلسه حذف می‌شوند و هیچ تغییری در حساب‌ها اعمال نمی‌شود.')
@@ -329,18 +351,18 @@ class StudentImport extends Page
 
     public function startImport(): void
     {
-        if ($this->step !== 4 || $this->storedPath === '' || ! Storage::disk('local')->exists($this->storedPath)) {
+        if ($this->step !== 4 || $this->importInProgress || $this->storedPath === '' || ! Storage::disk('local')->exists($this->storedPath)) {
             return;
         }
 
         try {
-            $result = app(StudentImportService::class)->import(
+            $summary = app(StudentImportService::class)->prepareImportPlan(
                 $this->dataset(),
                 $this->importConfig(),
-                auth()->user(),
                 $this->skipRejected,
+                $this->importToken,
+                auth()->user(),
                 $this->originalName,
-                $this->storedPath,
             );
         } catch (RuntimeException $exception) {
             $this->addError('import', $exception->getMessage());
@@ -354,6 +376,75 @@ class StudentImport extends Page
             return;
         }
 
+        $this->importTotal = $summary['total'];
+        $this->importProcessed = 0;
+        $this->importNew = 0;
+        $this->importUpdated = 0;
+        $this->importRejected = $summary['rejected'];
+        $this->importFailure = '';
+        $this->importInProgress = true;
+    }
+
+    public function resumeImport(): void
+    {
+        if ($this->step !== 4 || $this->importTotal === 0 || $this->importProcessed >= $this->importTotal) {
+            return;
+        }
+
+        abort_unless(static::canAccess(), 403);
+
+        $this->importFailure = '';
+        $this->importInProgress = true;
+    }
+
+    public function processNextImportChunk(): bool
+    {
+        if (! $this->importInProgress || $this->step !== 4) {
+            return false;
+        }
+
+        abort_unless(static::canAccess(), 403);
+
+        try {
+            $service = app(StudentImportService::class);
+            $chunk = $service->processImportPlanChunk($this->importToken, auth()->user());
+            $this->importProcessed = $chunk['processed'];
+            $this->importNew = $chunk['new'];
+            $this->importUpdated = $chunk['updated'];
+
+            if (! $chunk['done']) {
+                return true;
+            }
+
+            $result = $service->finishImportPlan($this->importToken, auth()->user(), $this->storedPath);
+
+            if ($this->errorReportPath !== '') {
+                Storage::disk('local')->delete($this->errorReportPath);
+                $this->errorReportPath = '';
+            }
+
+            $this->storedPath = '';
+            $this->importInProgress = false;
+            $this->completeImport($result);
+
+            return false;
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->importInProgress = false;
+            $this->importFailure = 'پردازش در این مرحله متوقف شد. اطلاعات ثبت‌شده تا اینجا حفظ شده‌اند؛ برای ادامه، گزینهٔ «ادامهٔ پردازش» را بزنید.';
+
+            Notification::make()
+                ->title('پردازش موقتاً متوقف شد')
+                ->body($this->importFailure)
+                ->warning()
+                ->send();
+
+            return false;
+        }
+    }
+
+    private function completeImport(array $result): void
+    {
         if ($this->errorReportPath !== '') {
             Storage::disk('local')->delete($this->errorReportPath);
             $this->errorReportPath = '';
@@ -450,7 +541,7 @@ class StudentImport extends Page
 
     public function goBack(): void
     {
-        if ($this->step <= 1) {
+        if ($this->step <= 1 || $this->importInProgress) {
             return;
         }
 
@@ -490,6 +581,10 @@ class StudentImport extends Page
 
     public function cancelImport(): mixed
     {
+        if ($this->importInProgress || $this->importTotal > 0) {
+            return null;
+        }
+
         $this->discardPendingFiles();
 
         Notification::make()->title('ایمپورت لغو شد')->info()->send();
@@ -688,6 +783,10 @@ class StudentImport extends Page
 
     private function discardPendingFiles(): void
     {
+        if ($this->importToken !== '') {
+            app(StudentImportService::class)->discardImportPlan($this->importToken);
+        }
+
         if ($this->storedPath !== '' && Storage::disk('local')->exists($this->storedPath)) {
             Storage::disk('local')->delete($this->storedPath);
         }
@@ -698,6 +797,13 @@ class StudentImport extends Page
 
         $this->storedPath = '';
         $this->errorReportPath = '';
+        $this->importInProgress = false;
+        $this->importTotal = 0;
+        $this->importProcessed = 0;
+        $this->importNew = 0;
+        $this->importUpdated = 0;
+        $this->importRejected = 0;
+        $this->importFailure = '';
     }
 
     private function resetPreviewAndReport(): void

@@ -8,6 +8,8 @@ use App\Services\AnnouncementService;
 use App\Services\InitialPasswordService;
 use App\Support\AuthSettings;
 use App\Support\Reports\Masker;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -27,6 +29,8 @@ class StudentImportService
     public const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
     public const MAX_ROWS = 20000;
+
+    public const IMPORT_CHUNK_SIZE = 250;
 
     public const FIELDS = [
         'first_name' => 'نام',
@@ -338,6 +342,194 @@ class StudentImportService
             'rejected_path' => $rejectedPath,
             'token' => $token,
         ];
+    }
+
+    /**
+     * @param  array{headers: list<string>, rows: list<array{number: int, values: array<string, string>}>}  $dataset
+     * @param  array<string, mixed>  $config
+     * @return array{total: int, rejected: int, duplicates: int, corrected_national_ids: int, warnings: int}
+     */
+    public function prepareImportPlan(
+        array $dataset,
+        array $config,
+        bool $skipRejected,
+        string $token,
+        User $admin,
+        string $fileName,
+    ): array {
+        $result = $this->evaluate($dataset, $config);
+        $summary = $result['summary'];
+        $entries = $result['entries'];
+
+        if ($summary['error'] > 0 && ! $skipRejected) {
+            throw new RuntimeException('ردیف خطادار وجود دارد؛ ابتدا خطاها را برطرف کنید یا گزینهٔ «ردیف‌های خطادار رد شوند» را روشن کنید.');
+        }
+
+        $importable = array_values(array_filter(
+            $entries,
+            fn (array $entry): bool => in_array($entry['status'], ['new', 'update'], true),
+        ));
+
+        if ($importable === []) {
+            throw new RuntimeException('ردیفی برای ثبت وجود ندارد.');
+        }
+
+        $plan = [
+            'admin_id' => $admin->id,
+            'file_name' => $this->safeFileName($fileName),
+            'importable' => $importable,
+            'rejected_entries' => array_values(array_filter($entries, fn (array $entry): bool => $entry['status'] === 'error')),
+            'summary' => [
+                'error' => $summary['error'],
+                'duplicates' => $summary['duplicates'],
+                'corrected_national_ids' => $summary['corrected_national_ids'],
+                'warnings' => $summary['warnings'],
+            ],
+            'random_password_mode' => AuthSettings::initialPasswordMode() === AuthSettings::MODE_RANDOM,
+            'processed' => 0,
+            'new' => 0,
+            'updated' => 0,
+            'credentials' => [],
+        ];
+
+        $this->storeImportPlan($token, $plan);
+
+        return [
+            'total' => count($importable),
+            'rejected' => $summary['error'],
+            'duplicates' => $summary['duplicates'],
+            'corrected_national_ids' => $summary['corrected_national_ids'],
+            'warnings' => $summary['warnings'],
+        ];
+    }
+
+    /**
+     * @return array{processed: int, total: int, new: int, updated: int, done: bool}
+     */
+    public function processImportPlanChunk(string $token, User $admin, int $chunkSize = self::IMPORT_CHUNK_SIZE): array
+    {
+        $plan = $this->loadImportPlan($token, $admin);
+        $total = count($plan['importable']);
+        $entries = array_slice($plan['importable'], $plan['processed'], max(1, $chunkSize));
+
+        if ($entries === []) {
+            return [
+                'processed' => $plan['processed'],
+                'total' => $total,
+                'new' => $plan['new'],
+                'updated' => $plan['updated'],
+                'done' => true,
+            ];
+        }
+
+        $isRandomPassword = (bool) $plan['random_password_mode'];
+        $result = DB::transaction(function () use ($entries, $admin, $isRandomPassword): array {
+            $passwordService = app(InitialPasswordService::class);
+            $announcements = app(AnnouncementService::class);
+            $credentials = [];
+            $newCount = 0;
+            $updatedCount = 0;
+
+            foreach ($entries as $entry) {
+                if ($entry['status'] === 'update') {
+                    $user = User::query()->findOrFail($entry['user_id']);
+                    $user->forceFill($entry['data'])->save();
+                    $updatedCount++;
+
+                    continue;
+                }
+
+                $user = User::query()->create([
+                    ...$entry['data'],
+                    'role' => 'student',
+                    'status' => 'active',
+                    'approved_at' => now(),
+                    'approved_by' => $admin->id,
+                    'auth_source' => 'direct',
+                    'password' => Str::random(32),
+                ]);
+
+                $plainPassword = $passwordService->generate($user);
+                $passwordService->apply($user, $plainPassword);
+                $announcements->deliverBacklogTo($user);
+
+                if ($isRandomPassword) {
+                    $credentials[] = [
+                        'student_number' => $user->student_number,
+                        'password' => $plainPassword,
+                    ];
+                }
+
+                $newCount++;
+            }
+
+            return [
+                'new' => $newCount,
+                'updated' => $updatedCount,
+                'credentials' => $credentials,
+            ];
+        });
+
+        $plan['processed'] += count($entries);
+        $plan['new'] += $result['new'];
+        $plan['updated'] += $result['updated'];
+        $plan['credentials'] = [...$plan['credentials'], ...$result['credentials']];
+        $this->storeImportPlan($token, $plan);
+
+        return [
+            'processed' => $plan['processed'],
+            'total' => $total,
+            'new' => $plan['new'],
+            'updated' => $plan['updated'],
+            'done' => $plan['processed'] >= $total,
+        ];
+    }
+
+    /**
+     * @return array{new: int, updated: int, rejected: int, duplicates: int, corrected_national_ids: int, warnings: int, credentials_path: ?string, rejected_path: ?string, token: string}
+     */
+    public function finishImportPlan(string $token, User $admin, ?string $sourcePath = null): array
+    {
+        $plan = $this->loadImportPlan($token, $admin);
+
+        if ($plan['processed'] < count($plan['importable'])) {
+            throw new RuntimeException('پردازش همهٔ ردیف‌های سالم هنوز تمام نشده است.');
+        }
+
+        DB::transaction(function () use ($plan, $admin): void {
+            app(ActivityLogger::class)->log('student.import', null, [
+                'file_name' => $plan['file_name'],
+                'new_count' => $plan['new'],
+                'updated_count' => $plan['updated'],
+                'error_count' => $plan['summary']['error'],
+            ], $admin->id);
+        });
+
+        $credentialsPath = $plan['credentials'] === [] ? null : $this->writeCredentialsFile($token, $plan['credentials']);
+        $rejectedPath = $plan['rejected_entries'] === [] ? null : $this->writeRejectedFile($token, $plan['rejected_entries']);
+
+        Storage::disk('local')->delete($this->importPlanPath($token));
+
+        if ($sourcePath !== null) {
+            Storage::disk('local')->delete($sourcePath);
+        }
+
+        return [
+            'new' => $plan['new'],
+            'updated' => $plan['updated'],
+            'rejected' => $plan['summary']['error'],
+            'duplicates' => $plan['summary']['duplicates'],
+            'corrected_national_ids' => $plan['summary']['corrected_national_ids'],
+            'warnings' => $plan['summary']['warnings'],
+            'credentials_path' => $credentialsPath,
+            'rejected_path' => $rejectedPath,
+            'token' => $token,
+        ];
+    }
+
+    public function discardImportPlan(string $token): void
+    {
+        Storage::disk('local')->delete($this->importPlanPath($token));
     }
 
     /**
@@ -1021,6 +1213,52 @@ class StudentImportService
         Storage::disk('local')->put($path, "\xEF\xBB\xBF".$content);
 
         return $path;
+    }
+
+    /**
+     * @param  array<string, mixed>  $plan
+     */
+    private function storeImportPlan(string $token, array $plan): void
+    {
+        $path = $this->importPlanPath($token);
+        $contents = Crypt::encryptString(json_encode($plan, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+
+        if (! Storage::disk('local')->put($path, $contents)) {
+            throw new RuntimeException('ذخیرهٔ موقت وضعیت ایمپورت ممکن نشد.');
+        }
+    }
+
+    /**
+     * @return array{admin_id: int, file_name: string, importable: list<array<string, mixed>>, rejected_entries: list<array<string, mixed>>, summary: array{error: int, duplicates: int, corrected_national_ids: int, warnings: int}, processed: int, new: int, updated: int, credentials: list<array{student_number: string, password: string}>}
+     */
+    private function loadImportPlan(string $token, User $admin): array
+    {
+        if (! Str::isUuid($token)) {
+            throw new RuntimeException('شناسهٔ ایمپورت معتبر نیست.');
+        }
+
+        $path = $this->importPlanPath($token);
+
+        if (! Storage::disk('local')->exists($path)) {
+            throw new RuntimeException('وضعیت موقت ایمپورت پیدا نشد؛ لطفاً فرایند را از ابتدا آغاز کنید.');
+        }
+
+        try {
+            $plan = json_decode(Crypt::decryptString(Storage::disk('local')->get($path)), true, flags: JSON_THROW_ON_ERROR);
+        } catch (DecryptException|\JsonException $exception) {
+            throw new RuntimeException('فایل موقت ایمپورت قابل خواندن نیست؛ لطفاً فرایند را از ابتدا آغاز کنید.', previous: $exception);
+        }
+
+        if (! is_array($plan) || (int) ($plan['admin_id'] ?? 0) !== $admin->id) {
+            throw new RuntimeException('به این فرایند ایمپورت دسترسی ندارید.');
+        }
+
+        return $plan;
+    }
+
+    private function importPlanPath(string $token): string
+    {
+        return 'student-imports/'.$token.'.plan';
     }
 
     private function csvCell(string $value): string
