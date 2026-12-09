@@ -1,106 +1,254 @@
-# آراد — سامانه امور رفاهی، اداری و دانشجویی
+# Arad — University Welfare, Administrative, and Student Services
 
-سامانه مدیریت خدمات دانشجویی، درخواست‌های خوابگاه و میهمانی، تیکت‌ها، رزرو سالن و مسابقات دانشگاهی. پنل مدیریت با Laravel و Filament ارائه می‌شود و API برای اپلیکیشن اندروید در مسیرهای /api در دسترس است.
+Arad is a Laravel-based campus management system for student services, dormitory and guest requests, support tickets, hall reservations, announcements, and university tournaments. It includes a Filament administration panel and a REST API for mobile and web clients.
 
-## فناوری‌ها
+## Features
 
-- PHP 8.3 یا بالاتر (پیشنهاد: PHP 8.4)
+- Student registration, authentication, profile management, and password changes
+- Dormitory and guest request management
+- Support ticket categories and public or authenticated ticket workflows
+- Hall schedules, availability, reservations, and cancellation
+- In-app notifications and notification preferences
+- Android application version checks and APK downloads
+- Team and tournament management, match results, brackets, standings, and invitations
+- Filament-based staff and super-administrator panels
+- Student account import, role management, and staff activity reports
+- SAMAD authentication support
+- Jalali/Persian date support
+
+## Technology Stack
+
+- PHP 8.3 or newer (PHP 8.4 recommended)
 - Laravel 13
 - Filament 5
+- Laravel Sanctum
+- Spatie Laravel Permission
 - MySQL
-- Composer و Node.js به‌همراه npm
+- Composer
+- Node.js and npm
+- Vite and Tailwind CSS
+- PHPUnit
 
-## راه‌اندازی در محیط توسعه
+## Prerequisites
 
-### ۱. پیش‌نیازها
+Before getting started, install:
 
-PHP و افزونه‌های لازم Laravel، از جمله pdo_mysql، mbstring، fileinfo، gd، openssl و curl را نصب کنید. همچنین MySQL، Composer و Node.js لازم هستند.
+- PHP 8.3 or newer
+- Composer
+- Node.js and npm
+- MySQL
+- Required PHP extensions, including `pdo_mysql`, `mbstring`, `fileinfo`, `gd`, `openssl`, and `curl`
 
-### ۲. دریافت وابستگی‌ها و تنظیم محیط
+## Local Development Setup
 
-~~~bash
+### 1. Install Dependencies
+
+```bash
 composer install
-~~~
+```
 
-فایل محیط را از نمونه بسازید. در ویندوز:
+### 2. Create the Environment File
 
-~~~powershell
+Windows:
+
+```powershell
 Copy-Item .env.example .env
-~~~
+```
 
-در Linux یا macOS:
+Linux or macOS:
 
-~~~bash
+```bash
 cp .env.example .env
-~~~
+```
 
-یک پایگاه داده با نام campus_services در MySQL بسازید و مقادیر DB_HOST، DB_PORT، DB_DATABASE، DB_USERNAME و DB_PASSWORD را در .env تنظیم کنید. سپس کلید برنامه را بسازید:
+Create a MySQL database named `campus_services`, then update the following values in `.env`:
 
-~~~bash
+```dotenv
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=campus_services
+DB_USERNAME=your_database_user
+DB_PASSWORD=your_database_password
+```
+
+Generate the Laravel application key:
+
+```bash
 php artisan key:generate
-~~~
+```
 
-### ۳. ساخت جداول و داده‌های اولیه
+Set a secure initial super-administrator password when running in a non-local environment:
 
-~~~bash
+```dotenv
+SUPERADMIN_INITIAL_PASSWORD=your_secure_password
+```
+
+### 3. Build the Database
+
+```bash
 php artisan migrate --seed
 php artisan storage:link
-~~~
+```
 
-Seeder حساب مدیر اصلی را می‌سازد. در محیط توسعهٔ محلی، اطلاعات اولیهٔ فعلی آن شماره دانشجویی 1001، کد ملی 0000000000 و گذرواژهٔ ChangeMe@123 است؛ پس از ورود، گذرواژه را تغییر دهید. این گذرواژه را در محیط عملیاتی استفاده نکنید. برای seed خارج از محیط local، مقدار امن SUPERADMIN_INITIAL_PASSWORD را در محیط سرور تنظیم کنید.
+The seeder creates the initial accounts and permissions. The current local-development super-administrator credentials may include student number `1001`, national ID `0000000000`, and a password generated or configured by the database seeder. Do not use the local credentials in production.
 
-### ۴. ساخت دارایی‌های پنل
+For a clean local database rebuild:
 
-~~~bash
+```bash
+php artisan migrate:fresh --seed
+php artisan storage:link
+```
+
+### 4. Build Frontend Assets
+
+```bash
 npm install
 npm run build
-~~~
+```
 
-### ۵. اجرای برنامه
+For frontend development with hot reload:
 
-~~~bash
+```bash
+npm run dev
+```
+
+### 5. Start the Application
+
+```bash
 php artisan serve
-~~~
+```
 
-برنامه به‌طور پیش‌فرض در http://127.0.0.1:8000 اجرا می‌شود. پنل مدیریت در مسیر /admin و مستندات تعاملی API در /docs/api قرار دارند. فایل OpenAPI هم در docs/openapi.json نگهداری می‌شود.
+By default, the application is available at:
 
-برای اجرای صف پایگاه داده در محیط توسعه، در یک ترمینال جداگانه اجرا کنید:
+- Web application: `http://127.0.0.1:8000`
+- Filament admin panel: `http://127.0.0.1:8000/admin`
+- Interactive API documentation: `http://127.0.0.1:8000/docs/api`
 
-~~~bash
+To process database-backed queued jobs in a separate terminal:
+
+```bash
 php artisan queue:work
-~~~
+```
 
-اگر زمان‌بندی پاک‌سازی فایل‌های موقت یا کارهای دوره‌ای فعال است، زمان‌بند Laravel را نیز اجرا کنید:
+To run Laravel's scheduler in a separate terminal:
 
-~~~bash
+```bash
 php artisan schedule:work
-~~~
+```
 
-## نمای کلی API
+## API Overview
 
-همهٔ مسیرهای API زیر /api هستند. قرارداد به‌روز، پارامترها و نمونهٔ پاسخ‌ها را در صفحهٔ مستندات تعاملی /docs/api یا فایل docs/openapi.json ببینید.
+All API routes are served under `/api`. For the complete and current contract, parameters, authentication requirements, and response examples, use the interactive documentation at `/docs/api`.
 
-| بخش | مسیرهای اصلی | کاربرد |
+| Area | Main Routes | Purpose |
 |---|---|---|
-| ورود و حساب | /api/auth/methods، /api/auth/samad، /api/login، /api/register، /api/me | روش‌های ورود فعال، ورود سَمَد یا گذرواژه‌ای و اطلاعات حساب |
-| دسته‌بندی و تیکت | /api/categories، /api/tickets و مسیرهای پاسخ و بستن تیکت | مشاهدهٔ دسته‌بندی‌ها و ثبت یا پیگیری درخواست پشتیبانی |
-| خوابگاه و میهمانی | /api/dormitories، /api/guest-requests، /api/guest-requests/status | مشاهدهٔ ظرفیت خوابگاه، ثبت درخواست و پیگیری با کد ملی |
-| سالن و رزرو | /api/halls، /api/halls/{hall}/slots، /api/halls/{hall}/availability، /api/reservations | برنامهٔ سالن، وضعیت سانس‌ها و مدیریت رزرو |
-| اعلان‌ها و نمایه | /api/notifications، /api/notification-settings، /api/profile | اعلان‌های درون‌برنامه‌ای و تنظیمات حساب |
-| نسخهٔ برنامه | /api/app/version، /api/app/download/{version_code} | بررسی نسخه و دریافت نسخهٔ منتشرشده |
-| مسابقات | /api/tournaments، /api/teams و مسیرهای مرتبط | مسابقات، تیم‌ها، دعوت‌ها، بازی‌ها و جدول رتبه‌بندی |
+| Authentication and account | `/api/auth/methods`, `/api/auth/samad`, `/api/login`, `/api/register`, `/api/me` | Login methods, registration, SAMAD authentication, logout, and account data |
+| Categories and tickets | `/api/categories`, `/api/tickets` and related reply and close routes | Browse ticket categories and create or track support requests |
+| Dormitories and guests | `/api/dormitories`, `/api/guest-requests`, `/api/guest-requests/status` | View dormitory capacity and submit or track guest requests |
+| Halls and reservations | `/api/halls`, `/api/halls/{hall}/slots`, `/api/halls/{hall}/availability`, `/api/reservations` | View hall schedules and availability and manage reservations |
+| Notifications and profile | `/api/notifications`, `/api/notification-settings`, `/api/profile` | Poll notifications, update preferences, and manage account profile information |
+| App releases | `/api/app/version`, `/api/app/download/{version_code}` | Check application versions and download published APK files |
+| Tournaments | `/api/tournaments`, `/api/teams` and related routes | Manage tournament data, teams, invitations, matches, brackets, and rankings |
+| Staff reports | `/api/staff/users` and related report routes | View and manage authorized user activity reports |
 
-برخی مسیرها عمومی هستند و برخی به حساب فعال و توکن دسترسی نیاز دارند. روش احراز هویت، ورودی دقیق هر مسیر و محدودیت‌ها را از مستندات همان مسیر بررسی کنید؛ برای نمونهٔ درخواست‌ها، هدر Accept: application/json را بفرستید. ورود سَمَد فقط در صورت فعال‌بودن SAMAD_LOGIN_ENABLED قابل استفاده است.
+Some routes are public, while others require a Sanctum bearer token and an active, authorized account.
 
-## آزمون‌ها
+## Authentication
 
-~~~bash
+The API supports password authentication and optional SAMAD authentication. SAMAD login is disabled by default and can be enabled through the environment:
+
+```dotenv
+SAMAD_LOGIN_ENABLED=true
+```
+
+Protected API routes use Sanctum authentication and may require additional account or permission checks.
+
+## Testing
+
+Run the full test suite:
+
+```bash
 php artisan test
-~~~
+```
 
-## نکات استقرار
+Run a specific test file:
 
-- فایل .env، کلید برنامه، گذرواژه‌ها و هرگونه توکن را در مخزن عمومی قرار ندهید.
-- در سرور، APP_ENV=production و APP_DEBUG=false تنظیم کنید و برای مدیر اصلی گذرواژهٔ اولیهٔ امن و اختصاصی قرار دهید.
-- دسترسی نوشتن به storage و bootstrap/cache را برای کاربر اجرای PHP فراهم کنید.
-- اگر از فایل‌های پیوست یا انتشار برنامه استفاده می‌کنید، مسیر ذخیره‌سازی و دسترسی وب‌سرور را مطابق تنظیمات FILESYSTEM_DISK و تنظیمات انتشار برنامه بررسی کنید.
+```bash
+php artisan test tests/Feature/ExampleTest.php
+```
+
+The repository includes unit and feature tests covering authentication, permissions, reservations, dormitories, notifications, student imports, tournaments, app releases, and the Filament admin panel.
+
+## Code Quality
+
+Format PHP code with Laravel Pint:
+
+```bash
+./vendor/bin/pint
+```
+
+## API Documentation
+
+Scramble generates interactive API documentation. API documentation is available at `/docs/api`.
+
+For environments where documentation tools should not be publicly accessible:
+
+```dotenv
+SCRAMBLE_DEV_TOOLS=false
+```
+
+OpenAPI data is also maintained in [`docs/openapi.json`](docs/openapi.json).
+
+Additional documentation:
+
+- [Android Guest API](docs/ANDROID_GUEST_API.md)
+- [Android Update API](docs/ANDROID_UPDATE_API.md)
+- [Android Update Agent Handoff](docs/ANDROID_UPDATE_AGENT_HANDOFF.md)
+- [Pre-Publish Security Checklist](docs/PRE_PUBLISH_SECURITY_CHECK.md)
+
+## Production Deployment
+
+Before deploying:
+
+1. Set `APP_ENV=production` and `APP_DEBUG=false`.
+2. Generate a unique `APP_KEY` and keep it private.
+3. Set a strong, environment-specific `SUPERADMIN_INITIAL_PASSWORD`.
+4. Do not commit `.env`, application keys, passwords, or tokens.
+5. Configure a production-ready MySQL database and backup policy.
+6. Ensure the PHP process can write to `storage` and `bootstrap/cache`.
+7. Run migrations with:
+
+```bash
+php artisan migrate --force
+```
+
+8. Build and publish frontend assets:
+
+```bash
+npm install
+npm run build
+```
+
+9. Optimize the application:
+
+```bash
+php artisan optimize
+```
+
+10. Configure the web server to serve the `public` directory.
+11. Configure persistent queues and scheduled tasks if the corresponding features are enabled.
+12. Configure file-storage permissions and web-server access for uploaded attachments and APK releases.
+13. Set `SCRAMBLE_DEV_TOOLS=false` unless API documentation tools are explicitly needed.
+
+## Security Notes
+
+- Keep secrets out of public repositories.
+- Use strong and unique administrator passwords.
+- Restrict the `/admin` panel and staff permissions appropriately.
+- Review and follow [`docs/PRE_PUBLISH_SECURITY_CHECK.md`](docs/PRE_PUBLISH_SECURITY_CHECK.md) before publishing releases.
+- Avoid enabling development debugging tools in production.
+- Keep dependencies and the PHP runtime up to date.
+
+## License
+
+This project uses the MIT license as declared in `composer.json`.
